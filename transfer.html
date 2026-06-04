@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Überweisung — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title">Überweisung</span>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:.84rem;color:var(--text2);">Guthaben: <span id="topbarBalanceVal" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--mint);">…</span></span>
+        <div class="user-avatar" id="topbarAvatar" onclick="window.location.href='profile.html'" style="cursor:pointer;">?</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Überweisung senden</h1>
+          <p class="page-subtitle">Überweisen Sie Geld sofort an einen NordBank-Nutzer.</p>
+        </div>
+        <a href="scheduled.html" class="btn btn-outline btn-sm">🔄 Dauerauftrag einrichten</a>
+      </div>
+
+      <div class="transfer-layout">
+
+        <!-- ── Formulaire principal ── -->
+        <div>
+          <!-- Onglets : Simple / Récurrent -->
+          <div class="tabs" style="margin-bottom:24px;">
+            <button class="tab-btn active" onclick="switchTab('simple',this)">💸 Einzelüberweisung</button>
+            <button class="tab-btn" onclick="switchTab('recurring',this)">🔄 Dauerauftrag</button>
+          </div>
+
+          <!-- Alerte -->
+          <div class="alert alert-danger"  id="transferAlert"></div>
+          <div class="alert alert-success" id="transferSuccess"></div>
+
+          <!-- ══ TAB : Virement simple ══ -->
+          <div id="tabSimple">
+            <div class="card">
+              <div class="form-group">
+                <label class="form-label" for="recipientIBAN">Empfänger IBAN</label>
+                <input type="text" id="recipientIBAN" class="form-input" placeholder="DE89 3704 0044 0532 0130 00"
+                  maxlength="34" oninput="formatIBAN(this); updateSummary()" style="letter-spacing:2px; font-family:'Sora',sans-serif; font-weight:600;"/>
+                <div class="field-error" id="ibanError"></div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="recipientName">Empfängername</label>
+                <input type="text" id="recipientName" class="form-input" placeholder="Max Mustermann" oninput="updateSummary()"/>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="transferAmount">Betrag (EUR)</label>
+                <div class="input-wrap">
+                  <input type="number" id="transferAmount" class="form-input" placeholder="0,00" min="0.01"
+                    step="0.01" oninput="updateSummary()" style="padding-right:50px;"/>
+                  <span class="input-icon" style="cursor:default;color:var(--text2);font-size:0.85rem;">EUR</span>
+                </div>
+                <!-- Montants prédéfinis -->
+                <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                  <button class="btn btn-outline btn-sm" onclick="setAmount(50)">50 €</button>
+                  <button class="btn btn-outline btn-sm" onclick="setAmount(100)">100 €</button>
+                  <button class="btn btn-outline btn-sm" onclick="setAmount(250)">250 €</button>
+                  <button class="btn btn-outline btn-sm" onclick="setAmount(500)">500 €</button>
+                  <button class="btn btn-outline btn-sm" onclick="setMaxAmount()">Max.</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="transferDesc">Verwendungszweck <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+                <input type="text" id="transferDesc" class="form-input" placeholder="z. B. Miete März 2024" maxlength="200" oninput="updateSummary()"/>
+              </div>
+
+              <!-- Confirmation -->
+              <div class="form-group" style="background:rgba(255,184,0,0.05);border:1px solid rgba(255,184,0,0.15);border-radius:var(--r-md);padding:14px;">
+                <label class="checkbox-wrap">
+                  <input type="checkbox" id="confirmTransfer" onchange="updateSubmitBtn()"/>
+                  <span class="checkbox-custom"></span>
+                  <span class="checkbox-label">Ich bestätige, dass die Empfängerdaten korrekt sind. Überweisungen können nicht rückgängig gemacht werden.</span>
+                </label>
+              </div>
+
+              <button class="btn btn-primary btn-full btn-lg" id="transferBtn" onclick="submitTransfer()" disabled>
+                💸 Jetzt überweisen
+              </button>
+            </div>
+          </div>
+
+          <!-- ══ TAB : Dauerauftrag ══ -->
+          <div id="tabRecurring" style="display:none;">
+            <div class="card">
+              <div class="alert alert-info show" style="margin-bottom:18px;">
+                🔄 Daueraufträge werden automatisch zum angegebenen Datum und in der gewählten Häufigkeit ausgeführt.
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="schedIBAN">Empfänger IBAN</label>
+                <input type="text" id="schedIBAN" class="form-input" placeholder="DE89 3704 0044 0532 0130 00"
+                  maxlength="34" oninput="formatIBAN(this);" style="letter-spacing:2px;font-family:'Sora',sans-serif;font-weight:600;"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="schedName">Empfängername</label>
+                <input type="text" id="schedName" class="form-input" placeholder="Max Mustermann"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="schedAmount">Betrag (EUR)</label>
+                <input type="number" id="schedAmount" class="form-input" placeholder="0,00" min="0.01" step="0.01"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="schedDesc">Verwendungszweck</label>
+                <input type="text" id="schedDesc" class="form-input" placeholder="Dauerauftrag" maxlength="200"/>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="schedFreq">Häufigkeit</label>
+                  <select id="schedFreq" class="form-input form-select">
+                    <option value="monthly">Monatlich</option>
+                    <option value="weekly">Wöchentlich</option>
+                    <option value="daily">Täglich</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="schedStart">Erste Ausführung</label>
+                  <input type="date" id="schedStart" class="form-input"/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="schedEnd">Enddatum <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0;">(optional, leer = unbegrenzt)</span></label>
+                <input type="date" id="schedEnd" class="form-input"/>
+              </div>
+              <button class="btn btn-primary btn-full btn-lg" id="schedBtn" onclick="submitScheduled()">
+                🔄 Dauerauftrag einrichten
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Panneau récapitulatif ── -->
+        <div class="transfer-summary">
+          <div class="summary-title">📋 Übersicht</div>
+          <div class="summary-row"><span class="summary-key">Von</span><span class="summary-val" id="sumFrom">Ihr Konto</span></div>
+          <div class="summary-row"><span class="summary-key">An (IBAN)</span><span class="summary-val" id="sumIBAN" style="letter-spacing:1.5px;">—</span></div>
+          <div class="summary-row"><span class="summary-key">Empfänger</span><span class="summary-val" id="sumName">—</span></div>
+          <div class="summary-row"><span class="summary-key">Verwendungszweck</span><span class="summary-val" id="sumDesc">—</span></div>
+          <div class="summary-row"><span class="summary-key">Verfügbares Guthaben</span><span class="summary-val" id="sumBalance" style="color:var(--mint);">…</span></div>
+          <div class="summary-total">
+            <span class="summary-total-label">Betrag</span>
+            <span class="summary-total-amount" id="sumAmount">— €</span>
+          </div>
+          <div style="margin-top:16px;padding:12px;background:rgba(0,214,143,0.05);border:1px solid rgba(0,214,143,0.1);border-radius:var(--r-md);">
+            <div style="font-size:0.75rem;color:var(--text2);line-height:1.6;">
+              🔒 Alle Überweisungen sind SSL-verschlüsselt und werden sofort verarbeitet.
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /transfer-layout -->
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    renderSidebar('transfer');
+    await loadUserData();
+    /* Date minimale = aujourd'hui pour le Dauerauftrag */
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('schedStart').min   = today;
+    document.getElementById('schedStart').value = today;
+    document.getElementById('schedEnd').min     = today;
+    updateSummary();
+  });
+
+  /* ── Switcher d'onglets ── */
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tabSimple').style.display    = tab === 'simple'    ? 'block' : 'none';
+    document.getElementById('tabRecurring').style.display = tab === 'recurring' ? 'block' : 'none';
+  }
+
+  /* ── Formatage automatique de l'IBAN ── */
+  function formatIBAN(input) {
+    let val = input.value.replace(/\s/g, '').toUpperCase();
+    input.value = val.replace(/(.{4})/g, '$1 ').trim();
+  }
+
+  /* ── Montants prédéfinis ── */
+  function setAmount(v) {
+    document.getElementById('transferAmount').value = v;
+    updateSummary();
+  }
+  function setMaxAmount() {
+    if (currentAccount) {
+      document.getElementById('transferAmount').value = currentAccount.balance.toFixed(2);
+      updateSummary();
+    }
+  }
+
+  /* ── Mise à jour du récapitulatif ── */
+  function updateSummary() {
+    const iban   = document.getElementById('recipientIBAN').value.replace(/\s/g,'').toUpperCase();
+    const name   = document.getElementById('recipientName').value.trim();
+    const amount = parseFloat(document.getElementById('transferAmount').value) || 0;
+    const desc   = document.getElementById('transferDesc').value.trim();
+
+    document.getElementById('sumIBAN').textContent   = iban   ? Format.iban(iban) : '—';
+    document.getElementById('sumName').textContent   = name   || '—';
+    document.getElementById('sumDesc').textContent   = desc   || '—';
+    document.getElementById('sumAmount').textContent = amount ? Format.currency(amount) : '— €';
+    document.getElementById('sumBalance').textContent = currentAccount
+      ? Format.currency(currentAccount.balance) : '…';
+
+    updateSubmitBtn();
+  }
+
+  /* ── Activation du bouton d'envoi ── */
+  function updateSubmitBtn() {
+    const iban      = document.getElementById('recipientIBAN').value.replace(/\s/g,'');
+    const name      = document.getElementById('recipientName').value.trim();
+    const amount    = parseFloat(document.getElementById('transferAmount').value) || 0;
+    const confirmed = document.getElementById('confirmTransfer').checked;
+
+    document.getElementById('transferBtn').disabled =
+      !iban || !name || amount <= 0 || !confirmed;
+  }
+
+  /* ── Soumission du virement simple ── */
+  async function submitTransfer() {
+    const iban   = document.getElementById('recipientIBAN').value.replace(/\s/g,'').toUpperCase();
+    const name   = document.getElementById('recipientName').value.trim();
+    const amount = parseFloat(document.getElementById('transferAmount').value);
+    const desc   = document.getElementById('transferDesc').value.trim();
+    const btn    = document.getElementById('transferBtn');
+
+    document.getElementById('transferAlert').classList.remove('show');
+
+    if (!iban || iban.length < 15) {
+      UI.showAlert('transferAlert', 'Bitte geben Sie eine gültige IBAN ein.');
+      return;
+    }
+    if (!Validate.amount(amount)) {
+      UI.showAlert('transferAlert', 'Bitte geben Sie einen gültigen Betrag ein.');
+      return;
+    }
+    if (currentAccount && amount > currentAccount.balance) {
+      UI.showAlert('transferAlert', `Ihr Guthaben (${Format.currency(currentAccount.balance)}) reicht nicht aus.`);
+      return;
+    }
+
+    UI.setLoading(btn, true);
+    const res = await Api.post('/transactions/transfer', { toIBAN: iban, recipientName: name, amount, description: desc });
+    UI.setLoading(btn, false, '💸 Jetzt überweisen');
+
+    if (res?.ok && res.data.success) {
+      UI.showAlert('transferSuccess', `✅ Überweisung von ${Format.currency(amount)} an ${name} erfolgreich!`, 'success');
+      document.getElementById('transferAlert').classList.remove('show');
+      /* Réinitialiser le formulaire */
+      ['recipientIBAN','recipientName','transferAmount','transferDesc'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('confirmTransfer').checked = false;
+      document.getElementById('transferBtn').disabled = true;
+      /* Recharger le solde */
+      await loadUserData();
+      updateSummary();
+      Toast.success('Überweisung erfolgreich!', `${Format.currency(amount)} gesendet`);
+    } else {
+      UI.showAlert('transferAlert', res?.data?.message || 'Überweisung fehlgeschlagen.');
+    }
+  }
+
+  /* ── Soumission du Dauerauftrag ── */
+  async function submitScheduled() {
+    const iban   = document.getElementById('schedIBAN').value.replace(/\s/g,'').toUpperCase();
+    const name   = document.getElementById('schedName').value.trim();
+    const amount = parseFloat(document.getElementById('schedAmount').value);
+    const desc   = document.getElementById('schedDesc').value.trim();
+    const freq   = document.getElementById('schedFreq').value;
+    const start  = document.getElementById('schedStart').value;
+    const end    = document.getElementById('schedEnd').value;
+    const btn    = document.getElementById('schedBtn');
+
+    document.getElementById('transferAlert').classList.remove('show');
+
+    if (!iban || !name || !Validate.amount(amount) || !start) {
+      UI.showAlert('transferAlert', 'Bitte alle Pflichtfelder ausfüllen.');
+      return;
+    }
+
+    UI.setLoading(btn, true);
+    const res = await Api.post('/transactions/scheduled', {
+      toIBAN: iban, recipientName: name, amount, description: desc,
+      frequency: freq, startDate: start, endDate: end || null,
+    });
+    UI.setLoading(btn, false, '🔄 Dauerauftrag einrichten');
+
+    if (res?.ok && res.data.success) {
+      Toast.success('Dauerauftrag eingerichtet!', `${Format.currency(amount)} — ${freq}`);
+      setTimeout(() => window.location.href = 'scheduled.html', 1200);
+    } else {
+      UI.showAlert('transferAlert', res?.data?.message || 'Fehler beim Einrichten des Dauerauftrags.');
+    }
+  }
+</script>
+</body>
+</html>

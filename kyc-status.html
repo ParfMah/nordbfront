@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KYC-Status — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/nav.css"/>
+  <style>
+    body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg);}
+    body::before{content:'';position:fixed;top:20%;left:30%;width:500px;height:500px;background:radial-gradient(circle,rgba(0,214,143,.06) 0%,transparent 65%);pointer-events:none;}
+    .kyc-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:44px 40px;width:100%;max-width:480px;position:relative;z-index:1;box-shadow:var(--shadow-lg);text-align:center;}
+    .logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:32px;text-decoration:none;}
+    .logo-icon{width:38px;height:38px;background:var(--grad);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:1rem;color:#fff;}
+    .logo-name{font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .status-icon{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin:0 auto 20px;}
+    .timeline{text-align:left;margin:24px 0;}
+    .tl-item{display:flex;gap:14px;margin-bottom:18px;position:relative;}
+    .tl-item:not(:last-child)::after{content:'';position:absolute;left:15px;top:32px;bottom:-18px;width:2px;background:var(--border);}
+    .tl-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+    .tl-dot-done{background:rgba(0,214,143,.12);border:2px solid var(--mint);color:var(--mint);}
+    .tl-dot-pend{background:rgba(255,184,0,.1);border:2px solid var(--gold);color:var(--gold);animation:pulse-dot 1.5s infinite;}
+    .tl-dot-wait{background:var(--surf);border:2px solid var(--border);color:var(--text3);}
+    .tl-text-title{font-size:.875rem;font-weight:600;color:var(--text);}
+    .tl-text-sub{font-size:.78rem;color:var(--text2);margin-top:2px;}
+  </style>
+  <style>body{padding-top:var(--nav-h);}</style>
+</head>
+<body data-nav-solid="true">
+<div class="kyc-card">
+  <a href="index.html" class="logo"><div class="logo-icon">N</div><span class="logo-name">NordBank</span></a>
+
+  <div id="loadingState">
+    <div class="loading-block"><div class="spinner"></div>Status wird geladen…</div>
+  </div>
+
+  <!-- Statut : en attente -->
+  <div id="pendingState" style="display:none;">
+    <div class="status-icon" style="background:rgba(255,184,0,.1);border:2px solid rgba(255,184,0,.3);">⏳</div>
+    <h2 style="font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:var(--gold);margin-bottom:10px;">Prüfung läuft</h2>
+    <p style="font-size:.875rem;color:var(--text2);line-height:1.7;margin-bottom:24px;">Ihre Dokumente werden von unserem Team geprüft. Dies dauert in der Regel <strong style="color:var(--text);">weniger als 24 Stunden</strong>.</p>
+    <div class="timeline" id="pendingTimeline"></div>
+    <div style="font-size:.78rem;color:var(--text3);padding:12px;background:rgba(255,255,255,.03);border-radius:var(--r-md);">Diese Seite aktualisiert sich automatisch alle 60 Sekunden.</div>
+  </div>
+
+  <!-- Statut : approuvé -->
+  <div id="approvedState" style="display:none;">
+    <div class="status-icon" style="background:rgba(0,214,143,.12);border:2px solid rgba(0,214,143,.3);">✅</div>
+    <h2 style="font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:var(--mint);margin-bottom:10px;">Konto aktiviert!</h2>
+    <p style="font-size:.875rem;color:var(--text2);line-height:1.7;margin-bottom:24px;">Ihre Identität wurde erfolgreich verifiziert. Ihr NordBank-Konto ist jetzt aktiv. Sie haben eine Willkommens-E-Mail mit Ihrer IBAN erhalten.</p>
+    <a href="dashboard.html" class="btn btn-primary btn-full btn-lg">Zum Dashboard →</a>
+  </div>
+
+  <!-- Statut : rejeté -->
+  <div id="rejectedState" style="display:none;">
+    <div class="status-icon" style="background:rgba(255,77,109,.1);border:2px solid rgba(255,77,109,.3);">❌</div>
+    <h2 style="font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:var(--danger);margin-bottom:10px;">Prüfung nicht bestanden</h2>
+    <p id="rejectionMsg" style="font-size:.875rem;color:var(--text2);line-height:1.7;margin-bottom:24px;"></p>
+    <a href="register.html" class="btn btn-primary btn-full">Erneut einreichen →</a>
+  </div>
+
+  <!-- Pas commencé -->
+  <div id="notStartedState" style="display:none;">
+    <div class="status-icon" style="background:rgba(255,255,255,.05);border:2px solid var(--border);">🛂</div>
+    <h2 style="font-family:'Sora',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:10px;">Identität noch nicht geprüft</h2>
+    <p style="font-size:.875rem;color:var(--text2);line-height:1.7;margin-bottom:24px;">Bitte vervollständigen Sie die Identitätsprüfung, um Ihr Konto zu aktivieren.</p>
+    <a href="register.html" class="btn btn-primary btn-full">Jetzt verifizieren →</a>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  Auth.requireAuth();
+
+  async function loadStatus() {
+    const res = await Api.get('/kyc/status');
+    document.getElementById('loadingState').style.display = 'none';
+    if(!res?.ok) return;
+
+    const { kycStatus, kycDoc } = res.data;
+
+    if(kycStatus==='approved') {
+      document.getElementById('approvedState').style.display='block';
+    } else if(kycStatus==='rejected') {
+      document.getElementById('rejectedState').style.display='block';
+      const msg=kycDoc?.rejectionReason||'Dokument nicht lesbar oder ungültig. Bitte reichen Sie bessere Kopien ein.';
+      document.getElementById('rejectionMsg').textContent='Ablehnungsgrund: '+msg;
+    } else if(kycStatus==='pending'||kycStatus==='under_review') {
+      document.getElementById('pendingState').style.display='block';
+      const steps=[
+        {done:true,  title:'Registrierung abgeschlossen',  sub:'E-Mail und Telefon bestätigt'},
+        {done:true,  title:'Dokumente eingereicht',         sub:'Am '+new Intl.DateTimeFormat('de-DE').format(new Date(kycDoc?.createdAt||Date.now()))},
+        {done:kycStatus==='under_review', title:'Prüfung läuft', sub:'Unser Team überprüft Ihre Dokumente'},
+        {done:false, title:'Konto wird aktiviert',          sub:'Nach erfolgreicher Prüfung'},
+      ];
+      document.getElementById('pendingTimeline').innerHTML = steps.map(s=>`
+        <div class="tl-item">
+          <div class="tl-dot ${s.done?'tl-dot-done':steps.indexOf(s)===2&&kycStatus!=='under_review'?'tl-dot-pend':'tl-dot-wait'}">${s.done?'✓':'○'}</div>
+          <div><div class="tl-text-title">${s.title}</div><div class="tl-text-sub">${s.sub}</div></div>
+        </div>`).join('');
+    } else {
+      document.getElementById('notStartedState').style.display='block';
+    }
+  }
+
+  loadStatus();
+  /* Auto-refresh toutes les 60 secondes */
+  setInterval(()=>{ document.getElementById('pendingState').style.display!=='none' && loadStatus(); }, 60000);
+</script>
+</body>
+</html>

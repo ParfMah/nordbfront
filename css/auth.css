@@ -1,0 +1,373 @@
+/* ============================================================
+   NORDBANK — Styles pages d'authentification
+   Utilisé par : login.html, register.html, reset-password.html
+   ============================================================ */
+
+/* ── Fond de page auth avec grille décorative ── */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+}
+
+/* ── Panneau gauche (visuel) ── */
+.auth-visual {
+  background: var(--surf);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Grille de points décorative */
+.auth-visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(0, 214, 143, 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0.7;
+}
+
+/* Halo lumineux décoratif en haut à droite */
+.auth-visual::after {
+  content: '';
+  position: absolute;
+  top: -120px;
+  right: -120px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(0, 214, 143, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Halo en bas à gauche */
+.auth-halo-bottom {
+  position: absolute;
+  bottom: -100px;
+  left: -80px;
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Logo NordBank */
+.auth-logo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.auth-logo-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--grad);
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: var(--shadow-mint);
+  font-family: 'Sora', sans-serif;
+  flex-shrink: 0;
+}
+
+.auth-logo-text {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Contenu central du panneau gauche */
+.auth-visual-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.auth-visual-headline {
+  font-family: 'Sora', sans-serif;
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.auth-visual-sub {
+  font-size: 1rem;
+  color: var(--text2);
+  line-height: 1.7;
+  max-width: 400px;
+  margin-bottom: 36px;
+}
+
+/* Cartes de fonctionnalités */
+.auth-features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 14px 18px;
+  transition: var(--transition);
+}
+.auth-feature-item:hover {
+  background: rgba(0, 214, 143, 0.05);
+  border-color: rgba(0, 214, 143, 0.15);
+}
+
+.feature-icon-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.icon-wrap-mint  { background: rgba(0, 214, 143, 0.12); }
+.icon-wrap-gold  { background: rgba(255, 184, 0, 0.12); }
+.icon-wrap-blue  { background: rgba(37, 99, 235, 0.12); }
+
+.feature-text-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.feature-text-sub {
+  font-size: 0.78rem;
+  color: var(--text2);
+}
+
+/* Stats de confiance */
+.auth-trust {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 28px;
+}
+
+.trust-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.trust-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.trust-label {
+  font-size: 0.75rem;
+  color: var(--text3);
+}
+
+/* ── Panneau droit (formulaire) ── */
+.auth-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.auth-form-box {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-form-header {
+  margin-bottom: 32px;
+}
+
+.auth-form-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.auth-form-sub {
+  font-size: 0.9rem;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+/* Séparateur */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: var(--text3);
+  font-size: 0.78rem;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Lien de navigation entre login/register */
+.auth-nav-link {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 0.875rem;
+  color: var(--text2);
+}
+.auth-nav-link a {
+  color: var(--mint);
+  font-weight: 600;
+}
+.auth-nav-link a:hover { color: var(--mint-light); }
+
+/* Grille de formulaire 2 colonnes */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* Indicateur de force du mot de passe */
+.pwd-strength {
+  margin-top: 8px;
+  display: none;
+}
+.pwd-strength.show { display: block; }
+.pwd-strength-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+.pwd-strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.strength-weak   { background: var(--danger); }
+.strength-medium { background: var(--gold); }
+.strength-strong { background: var(--mint); }
+.pwd-strength-label {
+  font-size: 0.75rem;
+  color: var(--text2);
+}
+
+/* Case à cocher personnalisée */
+.checkbox-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.checkbox-wrap input[type="checkbox"] {
+  display: none;
+}
+.checkbox-custom {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg2);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  transition: var(--transition);
+}
+.checkbox-wrap input[type="checkbox"]:checked + .checkbox-custom {
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.checkbox-wrap input[type="checkbox"]:checked + .checkbox-custom::after {
+  content: '✓';
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.checkbox-label {
+  font-size: 0.84rem;
+  color: var(--text2);
+  line-height: 1.5;
+}
+.checkbox-label a { font-weight: 600; }
+
+/* Message d'erreur champ */
+.field-error {
+  font-size: 0.76rem;
+  color: var(--danger);
+  margin-top: 5px;
+  display: none;
+}
+.field-error.show { display: block; }
+
+/* ── Responsive auth ── */
+@media (max-width: 900px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-visual { display: none; }
+  .auth-form-panel { padding: 32px 20px; }
+  .auth-form-box { max-width: 460px; }
+}
+
+@media (max-width: 480px) {
+  .auth-form-panel { padding: 24px 16px; }
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .auth-form-title { font-size: 1.45rem; }
+}
+
+/* ── Register multi-étapes : responsive ── */
+@media (max-width: 540px) {
+  .stepper { gap: 0; }
+  .step-lbl { font-size: 0.6rem; }
+  .step-circle { width: 30px; height: 30px; font-size: 0.72rem; }
+  .otp-input { font-size: 1.2rem !important; letter-spacing: 7px !important; }
+}
+
+/* ── Upload zones : adapter sur mobile ── */
+@media (max-width: 480px) {
+  .upload-zone { padding: 18px 12px; }
+  .upload-icon { font-size: 1.5rem; }
+}
+
+/* ── KYC status page responsive ── */
+@media (max-width: 480px) {
+  .kyc-card { padding: 28px 18px; }
+  .status-icon { width: 64px; height: 64px; font-size: 1.8rem; }
+}

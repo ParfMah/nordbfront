@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin-Panel — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+
+  <style>
+    /* ── Admin badge ── */
+    .admin-topbar-badge {
+      padding: 3px 10px;
+      background: rgba(255,184,0,0.12);
+      border: 1px solid rgba(255,184,0,0.3);
+      border-radius: var(--r-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: .04em;
+    }
+    /* ── Tableau admin ── */
+    .admin-table-wrap { overflow-x: auto; }
+    /* ── Pill status dans tableau ── */
+    .user-status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+    }
+    .dot-active   { width:7px;height:7px;border-radius:50%;background:var(--mint);flex-shrink:0; }
+    .dot-inactive { width:7px;height:7px;border-radius:50%;background:var(--danger);flex-shrink:0; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title">⭐ Admin-Panel</span>
+        <span class="admin-topbar-badge">Administrator</span>
+      </div>
+      <div class="topbar-right">
+        <a href="dashboard.html" class="btn btn-outline btn-sm">← Zum Dashboard</a>
+        <div class="user-avatar" id="topbarAvatar" style="cursor:pointer;">?</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- ── Onglets navigation ── -->
+      <div class="tabs" style="margin-bottom:28px;">
+        <button class="tab-btn active" onclick="switchAdminTab('dashboard',this)">📊 Dashboard</button>
+        <button class="tab-btn" onclick="switchAdminTab('users',this)">👥 Benutzer</button>
+        <button class="tab-btn" onclick="switchAdminTab('loans',this)">🏦 Kredite <span id="pendingLoansBadge" class="nav-badge" style="display:none;"></span></button>
+        <button class="tab-btn" onclick="switchAdminTab('transactions',this)">📋 Transaktionen</button>
+        <button class="tab-btn" onclick="switchAdminTab('audit',this)">📝 Audit-Log</button>
+        <button class="tab-btn" onclick="switchAdminTab('kyc',this)">🛂 KYC-Prüfung <span id="pendingKycBadge" class="nav-badge" style="display:none;"></span></button>
+      </div>
+
+      <!-- ══════════════ TAB : DASHBOARD ADMIN ══════════════ -->
+      <div id="tab-dashboard">
+        <div class="stats-grid" id="adminStatsGrid">
+          <div class="loading-block" style="grid-column:1/-1;"><div class="spinner"></div>Laden…</div>
+        </div>
+
+        <div class="grid-2-responsive" style="margin-top:22px;">
+          <!-- Derniers utilisateurs -->
+          <div class="card" style="padding:0;">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+              <strong style="font-family:'Sora',sans-serif;font-size:0.95rem;">Neue Benutzer</strong>
+            </div>
+            <div id="recentUsersAdmin" style="padding:8px 20px 16px;">
+              <div class="loading-block"><div class="spinner"></div></div>
+            </div>
+          </div>
+          <!-- Dernières transactions -->
+          <div class="card" style="padding:0;">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+              <strong style="font-family:'Sora',sans-serif;font-size:0.95rem;">Letzte Transaktionen</strong>
+            </div>
+            <div id="recentTxAdmin" style="padding:8px 20px 16px;">
+              <div class="loading-block"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ TAB : UTILISATEURS ══════════════ -->
+      <div id="tab-users" style="display:none;">
+        <!-- Filtres -->
+        <div class="card" style="padding:14px 18px;margin-bottom:18px;">
+          <div class="filters-bar">
+            <div class="filter-search" style="max-width:260px;">
+              <span class="filter-search-icon">🔍</span>
+              <input type="text" class="form-input filter-search-input" id="userSearch" placeholder="Name, E-Mail suchen…" oninput="debounceUsers()"/>
+            </div>
+            <select class="form-select form-input" id="userStatusFilter" style="width:150px;" onchange="loadUsers(1)">
+              <option value="">Alle Status</option>
+              <option value="active">Aktiv</option>
+              <option value="suspended">Gesperrt</option>
+            </select>
+            <select class="form-select form-input" id="userVerifFilter" style="width:160px;" onchange="loadUsers(1)">
+              <option value="">Alle Verifikation</option>
+              <option value="true">Verifiziert</option>
+              <option value="false">Nicht verifiziert</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card" style="padding:0;">
+          <div id="usersTableWrap">
+            <div class="loading-block"><div class="spinner"></div>Laden…</div>
+          </div>
+          <div style="padding:14px 20px;border-top:1px solid var(--border);" id="usersPaginationWrap"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ TAB : PRÊTS ══════════════ -->
+      <div id="tab-loans" style="display:none;">
+        <div class="tabs" style="margin-bottom:18px;">
+          <button class="tab-btn active" onclick="switchLoanFilter('pending',this)">⏳ Ausstehend</button>
+          <button class="tab-btn" onclick="switchLoanFilter('disbursed',this)">✅ Ausgezahlt</button>
+          <button class="tab-btn" onclick="switchLoanFilter('rejected',this)">❌ Abgelehnt</button>
+          <button class="tab-btn" onclick="switchLoanFilter('',this)">📋 Alle</button>
+        </div>
+        <div class="card" style="padding:0;" id="loansAdminWrap">
+          <div class="loading-block"><div class="spinner"></div>Laden…</div>
+        </div>
+      </div>
+
+      <!-- ══════════════ TAB : TRANSACTIONS ══════════════ -->
+      <div id="tab-transactions" style="display:none;">
+        <div class="card" style="padding:0;">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-family:'Sora',sans-serif;">Alle Transaktionen</strong>
+            <select class="form-select form-input" id="txTypeFilterAdmin" style="width:180px;" onchange="loadAdminTx(1)">
+              <option value="">Alle Typen</option>
+              <option value="transfer">Überweisungen</option>
+              <option value="deposit">Einzahlungen</option>
+              <option value="loan_disbursement">Kreditauszahlungen</option>
+              <option value="admin_credit">Admin-Gutschriften</option>
+              <option value="admin_debit">Admin-Belastungen</option>
+            </select>
+          </div>
+          <div id="adminTxWrap">
+            <div class="loading-block"><div class="spinner"></div>Laden…</div>
+          </div>
+          <div style="padding:12px 20px;border-top:1px solid var(--border);" id="adminTxPagination"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════ TAB : KYC ══════════════ -->
+      <div id="tab-kyc" style="display:none;">
+        <div class="tabs" style="margin-bottom:18px;">
+          <button class="tab-btn active" onclick="switchKYCFilter('pending',this)">⏳ Ausstehend</button>
+          <button class="tab-btn" onclick="switchKYCFilter('under_review',this)">🔍 In Prüfung</button>
+          <button class="tab-btn" onclick="switchKYCFilter('approved',this)">✅ Genehmigt</button>
+          <button class="tab-btn" onclick="switchKYCFilter('rejected',this)">❌ Abgelehnt</button>
+          <button class="tab-btn" onclick="switchKYCFilter('all',this)">📋 Alle</button>
+        </div>
+        <div class="card" style="padding:0;" id="kycQueueWrap">
+          <div class="loading-block"><div class="spinner"></div>Laden…</div>
+        </div>
+      </div>
+
+      <!-- ══════════════ TAB : AUDIT LOG ══════════════ -->
+      <div id="tab-audit" style="display:none;">
+        <div class="card" style="padding:0;">
+          <div id="auditWrap">
+            <div class="loading-block"><div class="spinner"></div>Laden…</div>
+          </div>
+          <div style="padding:12px 20px;border-top:1px solid var(--border);" id="auditPagination"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal : Crédit/Débit compte ── -->
+<div class="modal-overlay" id="creditModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-title" id="creditModalTitle">Konto belasten / gutschreiben</div>
+    <button class="modal-close" onclick="UI.closeModal('creditModal')">✕</button>
+    <div class="alert alert-danger" id="creditAlert"></div>
+    <div class="form-group">
+      <label class="form-label" for="creditAmount">Betrag (EUR)</label>
+      <input type="number" id="creditAmount" class="form-input" placeholder="0.00" min="0.01" step="0.01"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="creditDesc">Beschreibung</label>
+      <input type="text" id="creditDesc" class="form-input" placeholder="Grund der Buchung"/>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline btn-full" onclick="UI.closeModal('creditModal')">Abbrechen</button>
+      <button class="btn btn-primary btn-full" id="creditSubmitBtn" onclick="submitCredit()">Ausführen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal : Refus de prêt -->
+<div class="modal-overlay" id="rejectLoanModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-title">Kredit ablehnen</div>
+    <button class="modal-close" onclick="UI.closeModal('rejectLoanModal')">✕</button>
+    <div class="form-group">
+      <label class="form-label" for="rejectionReason">Ablehnungsgrund</label>
+      <textarea id="rejectionReason" class="form-input form-textarea" placeholder="z. B. Unzureichende Bonität"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline btn-full" onclick="UI.closeModal('rejectLoanModal')">Abbrechen</button>
+      <button class="btn btn-danger btn-full" id="rejectLoanBtn" onclick="submitRejectLoan()">Ablehnen</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  /* ── Variables globales ── */
+  let activeTab       = 'dashboard';
+  let creditAction    = null; /* 'credit' ou 'debit' */
+  let creditTargetId  = null;
+  let rejectTargetId  = null;
+  let usersSearchTimer = null;
+  let currentLoanFilter = 'pending';
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    renderSidebar('');
+    await loadUserData();
+    /* Vérifier les droits admin */
+    if (currentUser?.role !== 'admin') {
+      window.location.href = 'dashboard.html';
+      return;
+    }
+    loadAdminDashboard();
+  });
+
+  /* ── Navigation entre onglets ── */
+  function switchAdminTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['dashboard','users','loans','transactions','audit','kyc'].forEach(t => {
+      document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+    });
+    activeTab = tab;
+    if (tab === 'users')        loadUsers(1);
+    if (tab === 'loans')        loadAdminLoans('pending');
+    if (tab === 'transactions') loadAdminTx(1);
+    if (tab === 'audit')        loadAudit(1);
+    if (tab === 'kyc')          loadKYCQueue('pending');
+  }
+
+  /* ══════════════════════════════════════════
+     DASHBOARD ADMIN
+  ══════════════════════════════════════════ */
+  async function loadAdminDashboard() {
+    const res = await Api.get('/admin/dashboard');
+    if (!res?.ok) return;
+    const { stats, recentUsers, recentTransactions } = res.data;
+
+    /* Afficher le badge de prêts en attente */
+    if (stats.loans.pending > 0) {
+      const badge = document.getElementById('pendingLoansBadge');
+      badge.textContent = stats.loans.pending;
+      badge.style.display = 'inline-block';
+    }
+    /* Badge KYC en attente */
+    const kycRes = await Api.get('/kyc/queue?status=pending&limit=1');
+    if (kycRes?.ok && kycRes.data.total > 0) {
+      const kycBadge = document.getElementById('pendingKycBadge');
+      kycBadge.textContent = kycRes.data.total;
+      kycBadge.style.display = 'inline-block';
+    }
+
+    /* KPI cards */
+    document.getElementById('adminStatsGrid').innerHTML = `
+      <div class="stat-card mint-accent">
+        <div class="stat-icon-wrap icon-bg-mint">👥</div>
+        <div class="stat-label">Benutzer gesamt</div>
+        <div class="stat-value">${stats.users.total}</div>
+        <div class="stat-change stat-up">${stats.users.active} aktiv · ${stats.users.suspended} gesperrt</div>
+      </div>
+      <div class="stat-card gold-accent">
+        <div class="stat-icon-wrap icon-bg-gold">💰</div>
+        <div class="stat-label">Gesamtguthaben (Platform)</div>
+        <div class="stat-value">${Format.currency(stats.totalBalance)}</div>
+        <div class="stat-change" style="color:var(--gold);">Alle Konten summiert</div>
+      </div>
+      <div class="stat-card blue-accent">
+        <div class="stat-icon-wrap icon-bg-blue">📋</div>
+        <div class="stat-label">Transaktionen</div>
+        <div class="stat-value">${stats.transactions.total}</div>
+        <div class="stat-change stat-up">Vol: ${Format.currency(stats.transactions.transferVolume)}</div>
+      </div>
+      <div class="stat-card pink-accent">
+        <div class="stat-icon-wrap icon-bg-pink">🏦</div>
+        <div class="stat-label">Kredite ausstehend</div>
+        <div class="stat-value" style="color:${stats.loans.pending > 0 ? 'var(--gold)' : 'var(--text)'};">${stats.loans.pending}</div>
+        <div class="stat-change" style="color:var(--mint);">${stats.loans.approved} genehmigt</div>
+      </div>
+    `;
+
+    /* Derniers utilisateurs */
+    document.getElementById('recentUsersAdmin').innerHTML = recentUsers.map(u => `
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-soft);">
+        <div class="user-avatar" style="width:30px;height:30px;font-size:0.75rem;">${Format.initials(u.firstName,u.lastName)}</div>
+        <div style="flex:1;">
+          <div style="font-size:0.84rem;font-weight:600;">${u.firstName} ${u.lastName}</div>
+          <div style="font-size:0.74rem;color:var(--text2);">${u.email}</div>
+        </div>
+        <span class="badge ${u.isActive ? 'badge-success' : 'badge-danger'}" style="font-size:.65rem;">${u.isActive ? 'Aktiv' : 'Gesperrt'}</span>
+      </div>
+    `).join('');
+
+    /* Dernières transactions */
+    document.getElementById('recentTxAdmin').innerHTML = recentTransactions.map(tx => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:0.82rem;">
+        <div>
+          <div style="font-weight:600;color:var(--text);">${tx.type}</div>
+          <div style="color:var(--text2);font-size:0.74rem;">${Format.datetime(tx.createdAt)}</div>
+        </div>
+        <strong style="color:var(--mint);">${Format.currency(tx.amount)}</strong>
+      </div>
+    `).join('');
+  }
+
+  /* ══════════════════════════════════════════
+     GESTION DES UTILISATEURS
+  ══════════════════════════════════════════ */
+  function debounceUsers() {
+    clearTimeout(usersSearchTimer);
+    usersSearchTimer = setTimeout(() => loadUsers(1), 400);
+  }
+
+  async function loadUsers(page = 1) {
+    document.getElementById('usersTableWrap').innerHTML =
+      '<div class="loading-block"><div class="spinner"></div>Laden…</div>';
+
+    const params = new URLSearchParams({
+      page, limit: 15,
+      ...(document.getElementById('userSearch').value && { search: document.getElementById('userSearch').value }),
+      ...(document.getElementById('userStatusFilter').value && { status: document.getElementById('userStatusFilter').value }),
+      ...(document.getElementById('userVerifFilter').value  && { verified: document.getElementById('userVerifFilter').value }),
+    });
+
+    const res = await Api.get(`/admin/users?${params}`);
+    if (!res?.ok) { UI.emptyState('usersTableWrap', 'Fehler beim Laden.', '⚠️'); return; }
+
+    const { users, total, pages } = res.data;
+
+    if (!users?.length) { UI.emptyState('usersTableWrap', 'Keine Benutzer gefunden.', '👥'); return; }
+
+    document.getElementById('usersTableWrap').innerHTML = `
+      <div class="admin-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Benutzer</th><th>E-Mail</th><th>Guthaben</th>
+              <th>Status</th><th>Verifiziert</th><th>Registriert</th><th>Aktionen</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${users.map(u => `
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:9px;">
+                    <div class="user-avatar" style="width:30px;height:30px;font-size:0.72rem;">${Format.initials(u.firstName,u.lastName)}</div>
+                    <strong>${u.firstName} ${u.lastName}</strong>
+                  </div>
+                </td>
+                <td style="color:var(--text2);">${u.email}</td>
+                <td style="font-family:'Sora',sans-serif;font-weight:700;color:var(--mint);">${u.account ? Format.currency(u.account.balance) : '—'}</td>
+                <td>
+                  <div class="user-status-dot">
+                    <div class="${u.isActive ? 'dot-active' : 'dot-inactive'}"></div>
+                    ${u.isActive ? 'Aktiv' : 'Gesperrt'}
+                  </div>
+                </td>
+                <td><span class="badge ${u.isVerified ? 'badge-success' : 'badge-warning'}">${u.isVerified ? '✓' : '✗'}</span></td>
+                <td style="white-space:nowrap;">${Format.date(u.createdAt)}</td>
+                <td>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button class="btn btn-success btn-sm" onclick="openCredit('${u._id}','credit')">+ Gutschrift</button>
+                    <button class="btn btn-danger btn-sm" onclick="openCredit('${u._id}','debit')">− Belastung</button>
+                    ${u.isActive
+                      ? `<button class="btn btn-outline btn-sm" onclick="toggleUser('${u._id}','suspend')">🔒 Sperren</button>`
+                      : `<button class="btn btn-success btn-sm" onclick="toggleUser('${u._id}','reactivate')">🔓 Reaktivieren</button>`
+                    }
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    renderAdminPagination('usersPaginationWrap', page, pages, 'loadUsers');
+  }
+
+  /* ── Suspendre / Réactiver ── */
+  async function toggleUser(userId, action) {
+    const lbl = action === 'suspend' ? 'Sperren' : 'Reaktivieren';
+    if (!confirm(`Benutzer wirklich ${lbl}?`)) return;
+    const res = await Api.patch(`/admin/users/${userId}/${action}`, {});
+    if (res?.ok) { Toast.success(`Benutzer ${lbl === 'Sperren' ? 'gesperrt' : 'reaktiviert'}.`); loadUsers(1); }
+    else Toast.error(res?.data?.message || 'Fehler.');
+  }
+
+  /* ── Ouvrir la modal crédit/débit ── */
+  function openCredit(userId, action) {
+    creditTargetId = userId;
+    creditAction   = action;
+    document.getElementById('creditModalTitle').textContent =
+      action === 'credit' ? '+ Gutschrift buchen' : '− Konto belasten';
+    document.getElementById('creditAmount').value = '';
+    document.getElementById('creditDesc').value   = '';
+    document.getElementById('creditAlert').classList.remove('show');
+    UI.openModal('creditModal');
+  }
+
+  /* ── Soumettre crédit/débit ── */
+  async function submitCredit() {
+    const amount = document.getElementById('creditAmount').value;
+    const desc   = document.getElementById('creditDesc').value.trim();
+    const btn    = document.getElementById('creditSubmitBtn');
+
+    if (!amount || parseFloat(amount) <= 0) {
+      UI.showAlert('creditAlert', 'Bitte geben Sie einen gültigen Betrag ein.');
+      return;
+    }
+    UI.setLoading(btn, true);
+    const endpoint = creditAction === 'credit'
+      ? `/admin/users/${creditTargetId}/credit`
+      : `/admin/users/${creditTargetId}/debit`;
+
+    const res = await Api.post(endpoint, { amount: parseFloat(amount), description: desc });
+    UI.setLoading(btn, false, 'Ausführen');
+
+    if (res?.ok && res.data.success) {
+      UI.closeModal('creditModal');
+      Toast.success(res.data.message);
+      loadUsers(1);
+    } else {
+      UI.showAlert('creditAlert', res?.data?.message || 'Fehler.');
+    }
+  }
+
+  /* ══════════════════════════════════════════
+     GESTION DES PRÊTS
+  ══════════════════════════════════════════ */
+  function switchLoanFilter(status, btn) {
+    document.querySelectorAll('#tab-loans .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentLoanFilter = status;
+    loadAdminLoans(status);
+  }
+
+  async function loadAdminLoans(status = '') {
+    const wrap = document.getElementById('loansAdminWrap');
+    wrap.innerHTML = '<div class="loading-block"><div class="spinner"></div>Laden…</div>';
+    const params = status ? `?status=${status}` : '';
+    const res = await Api.get(`/admin/loans${params}`);
+    if (!res?.ok) { UI.emptyState(wrap, 'Fehler beim Laden.', '⚠️'); return; }
+
+    const loans = res.data.loans || [];
+    if (!loans.length) { UI.emptyState(wrap, 'Keine Kredite gefunden.', '🏦'); return; }
+
+    wrap.innerHTML = `
+      <div class="admin-table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Antragsteller</th><th>Betrag</th><th>Laufzeit</th>
+            <th>Rate/Monat</th><th>Zweck</th><th>Status</th><th>Datum</th><th>Aktionen</th>
+          </tr></thead>
+          <tbody>
+            ${loans.map(loan => {
+              const sb = {
+                pending:  'badge-warning', approved: 'badge-success',
+                rejected: 'badge-danger',  disbursed:'badge-success', repaid:'badge-neutral',
+              };
+              const slbl = { pending:'Ausstehend',approved:'Genehmigt',rejected:'Abgelehnt',disbursed:'Ausgezahlt',repaid:'Abgezahlt' };
+              return `
+                <tr>
+                  <td><strong>${loan.borrower?.firstName || '?'} ${loan.borrower?.lastName || ''}</strong>
+                    <div style="font-size:0.74rem;color:var(--text2);">${loan.borrower?.email || ''}</div></td>
+                  <td style="font-family:'Sora',sans-serif;font-weight:700;color:var(--gold);">${Format.currency(loan.amount)}</td>
+                  <td>${loan.durationMonths} M.</td>
+                  <td>${Format.currency(loan.monthlyPayment)}</td>
+                  <td style="max-width:120px;color:var(--text2);">${Format.truncate(loan.purpose || '—', 28)}</td>
+                  <td><span class="badge ${sb[loan.status] || 'badge-neutral'}">${slbl[loan.status] || loan.status}</span></td>
+                  <td style="white-space:nowrap;">${Format.date(loan.createdAt)}</td>
+                  <td>
+                    ${loan.status === 'pending' ? `
+                      <div style="display:flex;gap:5px;">
+                        <button class="btn btn-success btn-sm" onclick="approveLoan('${loan._id}')">✅ Genehmigen</button>
+                        <button class="btn btn-danger btn-sm" onclick="openRejectLoan('${loan._id}')">❌ Ablehnen</button>
+                      </div>` : '<span style="color:var(--text3);font-size:.8rem;">—</span>'}
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function approveLoan(loanId) {
+    if (!confirm('Kreditantrag wirklich genehmigen und Betrag auszahlen?')) return;
+    const res = await Api.patch(`/admin/loans/${loanId}/approve`, {});
+    if (res?.ok && res.data.success) {
+      Toast.success('Kredit genehmigt und ausgezahlt!');
+      loadAdminLoans(currentLoanFilter);
+    } else {
+      Toast.error(res?.data?.message || 'Fehler beim Genehmigen.');
+    }
+  }
+
+  function openRejectLoan(loanId) {
+    rejectTargetId = loanId;
+    document.getElementById('rejectionReason').value = '';
+    UI.openModal('rejectLoanModal');
+  }
+
+  async function submitRejectLoan() {
+    const reason = document.getElementById('rejectionReason').value.trim();
+    const btn    = document.getElementById('rejectLoanBtn');
+    UI.setLoading(btn, true);
+    const res = await Api.patch(`/admin/loans/${rejectTargetId}/reject`, { reason });
+    UI.setLoading(btn, false, '❌ Ablehnen');
+    UI.closeModal('rejectLoanModal');
+    if (res?.ok && res.data.success) {
+      Toast.warning('Kredit abgelehnt.');
+      loadAdminLoans(currentLoanFilter);
+    } else {
+      Toast.error(res?.data?.message || 'Fehler.');
+    }
+  }
+
+  /* ══════════════════════════════════════════
+     TRANSACTIONS + AUDIT
+  ══════════════════════════════════════════ */
+  async function loadAdminTx(page = 1) {
+    document.getElementById('adminTxWrap').innerHTML =
+      '<div class="loading-block"><div class="spinner"></div>Laden…</div>';
+    const typeFilter = document.getElementById('txTypeFilterAdmin').value;
+    const params = new URLSearchParams({ page, limit:20, ...(typeFilter && { type: typeFilter }) });
+    const res = await Api.get(`/admin/transactions?${params}`);
+    if (!res?.ok) { UI.emptyState('adminTxWrap','Fehler.','⚠️'); return; }
+
+    const { transactions, total, pages } = res.data;
+    if (!transactions?.length) { UI.emptyState('adminTxWrap','Keine Transaktionen.','📋'); return; }
+
+    document.getElementById('adminTxWrap').innerHTML = `
+      <div class="admin-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Typ</th><th>Von</th><th>An</th><th>Betrag</th><th>Status</th><th>Datum</th></tr></thead>
+          <tbody>
+            ${transactions.map(tx => `
+              <tr>
+                <td><strong>${tx.type}</strong></td>
+                <td style="color:var(--text2);font-size:.82rem;">${tx.fromUser ? `${tx.fromUser.firstName} ${tx.fromUser.lastName}` : '—'}</td>
+                <td style="color:var(--text2);font-size:.82rem;">${tx.toUser   ? `${tx.toUser.firstName}   ${tx.toUser.lastName}`   : '—'}</td>
+                <td style="font-family:'Sora',sans-serif;font-weight:700;color:var(--mint);">${Format.currency(tx.amount)}</td>
+                <td><span class="badge ${tx.status==='completed'?'badge-success':'badge-warning'}">${tx.status}</span></td>
+                <td style="white-space:nowrap;">${Format.datetime(tx.createdAt)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    renderAdminPagination('adminTxPagination', page, pages, 'loadAdminTx');
+  }
+
+  async function loadAudit(page = 1) {
+    document.getElementById('auditWrap').innerHTML =
+      '<div class="loading-block"><div class="spinner"></div>Laden…</div>';
+    const res = await Api.get(`/admin/audit?page=${page}&limit=25`);
+    if (!res?.ok) { UI.emptyState('auditWrap','Fehler.','⚠️'); return; }
+
+    const { logs, pages } = res.data;
+    if (!logs?.length) { UI.emptyState('auditWrap','Keine Einträge.','📝'); return; }
+
+    document.getElementById('auditWrap').innerHTML = `
+      <div class="admin-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Aktion</th><th>Benutzer</th><th>IP-Adresse</th><th>Details</th><th>Datum</th></tr></thead>
+          <tbody>
+            ${logs.map(l => `
+              <tr>
+                <td><span class="badge badge-info">${l.action}</span></td>
+                <td style="font-size:.82rem;">${l.user ? `${l.user.firstName} ${l.user.lastName}` : '—'}</td>
+                <td style="font-size:.78rem;color:var(--text2);">${l.ipAddress || '—'}</td>
+                <td style="font-size:.75rem;color:var(--text3);max-width:160px;">${JSON.stringify(l.details||{}).substring(0,60)}</td>
+                <td style="white-space:nowrap;font-size:.78rem;">${Format.datetime(l.createdAt)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    renderAdminPagination('auditPagination', page, pages, 'loadAudit');
+  }
+
+  /* ══════════════════════════════════════════
+     KYC
+  ══════════════════════════════════════════ */
+  let currentKYCFilter = 'pending';
+
+  function switchKYCFilter(status, btn) {
+    document.querySelectorAll('#tab-kyc .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentKYCFilter = status;
+    loadKYCQueue(status);
+  }
+
+  async function loadKYCQueue(status = 'pending') {
+    const wrap = document.getElementById('kycQueueWrap');
+    wrap.innerHTML = '<div class="loading-block"><div class="spinner"></div>Laden…</div>';
+    const params = status === 'all' ? '' : `?status=${status}`;
+    const res = await Api.get(`/kyc/queue${params}`);
+    if (!res?.ok) { UI.emptyState(wrap, 'Fehler.', '⚠️'); return; }
+
+    const docs = res.data.docs || [];
+    if (!docs.length) { UI.emptyState(wrap, 'Keine KYC-Anträge gefunden.', '🛂'); return; }
+
+    const statusMap = {
+      pending:      { lbl:'Ausstehend',  cls:'badge-warning' },
+      under_review: { lbl:'In Prüfung',  cls:'badge-info'    },
+      approved:     { lbl:'Genehmigt',   cls:'badge-success' },
+      rejected:     { lbl:'Abgelehnt',   cls:'badge-danger'  },
+    };
+    const docLabels = { personalausweis:'Personalausweis', reisepass:'Reisepass', fuehrerschein:'Führerschein' };
+
+    wrap.innerHTML = `
+      <div class="admin-table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Antragsteller</th><th>Dokumenttyp</th><th>Eingereicht</th>
+            <th>Status</th><th>Aktionen</th>
+          </tr></thead>
+          <tbody>
+            ${docs.map(d => {
+              const s = statusMap[d.status] || { lbl: d.status, cls: 'badge-neutral' };
+              return `<tr>
+                <td>
+                  <div style="font-weight:600;">${d.user?.firstName||'?'} ${d.user?.lastName||''}</div>
+                  <div style="font-size:.76rem;color:var(--text2);">${d.user?.email||''}</div>
+                  ${d.user?.phone?`<div style="font-size:.74rem;color:var(--text3);">${d.user.phone}</div>`:''}
+                </td>
+                <td>${docLabels[d.documentType]||d.documentType}</td>
+                <td style="white-space:nowrap;font-size:.82rem;">${Format.datetime(d.createdAt)}</td>
+                <td><span class="badge ${s.cls}">${s.lbl}</span></td>
+                <td>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-sm" onclick="viewKYCDetail('${d._id}')">🔍 Prüfen</button>
+                    ${d.status==='pending'||d.status==='under_review' ? `
+                      <button class="btn btn-success btn-sm" onclick="approveKYCDoc('${d._id}')">✅</button>
+                      <button class="btn btn-danger btn-sm" onclick="openRejectKYC('${d._id}')">❌</button>` : ''}
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  async function approveKYCDoc(kycId) {
+    if (!confirm('KYC genehmigen und Konto aktivieren?')) return;
+    const res = await Api.patch(`/kyc/queue/${kycId}/approve`, {});
+    if (res?.ok) { Toast.success('KYC genehmigt! Willkommens-E-Mail gesendet.'); loadKYCQueue(currentKYCFilter); }
+    else Toast.error(res?.data?.message || 'Fehler.');
+  }
+
+  let rejectKYCId = null;
+  function openRejectKYC(id) {
+    rejectKYCId = id;
+    document.getElementById('rejectionReason').value = '';
+    UI.openModal('rejectLoanModal');
+    document.getElementById('rejectLoanBtn').onclick = submitRejectKYC;
+    document.querySelector('#rejectLoanModal .modal-title').textContent = 'KYC ablehnen';
+  }
+  async function submitRejectKYC() {
+    const reason = document.getElementById('rejectionReason').value.trim();
+    const btn    = document.getElementById('rejectLoanBtn');
+    UI.setLoading(btn, true);
+    const res = await Api.patch(`/kyc/queue/${rejectKYCId}/reject`, { reason });
+    UI.setLoading(btn, false, '❌ Ablehnen');
+    UI.closeModal('rejectLoanModal');
+    if (res?.ok) { Toast.warning('KYC abgelehnt.'); loadKYCQueue(currentKYCFilter); }
+    else Toast.error('Fehler.');
+  }
+
+  async function viewKYCDetail(id) {
+    /* Mettre en révision automatiquement */
+    await Api.patch(`/kyc/queue/${id}/review`, {});
+    /* Ouvrir dans un nouvel onglet ou afficher modal */
+    const res = await Api.get(`/kyc/queue/${id}`);
+    if (!res?.ok) { Toast.error('Fehler beim Laden.'); return; }
+    const doc = res.data.kycDoc;
+    const info = `
+Antragsteller: ${doc.user?.firstName} ${doc.user?.lastName}
+E-Mail: ${doc.user?.email}
+Dokumenttyp: ${doc.documentType}
+Geburtsdatum: ${doc.declaredInfo?.dateOfBirth||'—'}
+Staatsbürgerschaft: ${doc.declaredInfo?.nationality||'—'}
+Dokumentnummer: ${doc.declaredInfo?.documentNumber||'—'}
+Status: ${doc.status}
+    `.trim();
+    alert(info + '
+
+Nutzung der Admin-API: PATCH /kyc/queue/'+id+'/approve');
+    loadKYCQueue(currentKYCFilter);
+  }
+
+  /* ── Pagination générique ── */
+  function renderAdminPagination(wrapperId, current, total, fnName) {
+    if (total <= 1) { document.getElementById(wrapperId).innerHTML = ''; return; }
+    let html = '<div class="pagination">';
+    if (current > 1) html += `<button class="page-btn" onclick="${fnName}(${current-1})">‹</button>`;
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || Math.abs(i-current) <= 1) {
+        html += `<button class="page-btn ${i===current?'active':''}" onclick="${fnName}(${i})">${i}</button>`;
+      } else if (Math.abs(i-current) === 2) {
+        html += `<span style="color:var(--text3);padding:7px 4px;">…</span>`;
+      }
+    }
+    if (current < total) html += `<button class="page-btn" onclick="${fnName}(${current+1})">›</button>`;
+    html += '</div>';
+    document.getElementById(wrapperId).innerHTML = html;
+  }
+</script>
+</body>
+</html>

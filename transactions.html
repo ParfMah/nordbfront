@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transaktionen — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <style>
+    @media (max-width: 640px) { #txStatsGrid { grid-template-columns: 1fr !important; } }
+    @media (max-width: 900px) { #txStatsGrid { grid-template-columns: 1fr 1fr !important; } }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title">Transaktionen</span>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:0.84rem;color:var(--text2);">Guthaben: <span id="topbarBalanceVal" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--mint);">…</span></span>
+        <div class="user-avatar" id="topbarAvatar" onclick="window.location.href='profile.html'" style="cursor:pointer;">?</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Transaktionshistorie</h1>
+          <p class="page-subtitle">Alle Ein- und Ausgänge Ihres Kontos im Überblick.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="downloadStatement()" id="downloadBtn">📄 Kontoauszug (PDF)</button>
+      </div>
+
+      <!-- Filtres -->
+      <div class="card" style="padding:18px;margin-bottom:22px;">
+        <div class="filters-bar">
+          <div class="filter-search">
+            <span class="filter-search-icon">🔍</span>
+            <input type="text" class="form-input filter-search-input" id="searchInput" placeholder="Suche nach Beschreibung…" oninput="debounceSearch()"/>
+          </div>
+          <select class="form-select form-input filter-select" id="typeFilter" onchange="loadTransactions(1)">
+            <option value="">Alle Typen</option>
+            <option value="transfer">Überweisungen</option>
+            <option value="deposit">Einzahlungen</option>
+            <option value="loan_disbursement">Kreditauszahlungen</option>
+            <option value="admin_credit">Gutschriften</option>
+            <option value="admin_debit">Belastungen</option>
+          </select>
+          <select class="form-select form-input filter-select" id="dirFilter" onchange="loadTransactions(1)">
+            <option value="">Alle Richtungen</option>
+            <option value="in">Eingehend</option>
+            <option value="out">Ausgehend</option>
+          </select>
+          <input type="date" class="form-input" id="dateFrom" style="width:140px;" onchange="loadTransactions(1)" title="Von Datum"/>
+          <input type="date" class="form-input" id="dateTo"   style="width:140px;" onchange="loadTransactions(1)" title="Bis Datum"/>
+          <button class="btn btn-outline btn-sm" onclick="clearFilters()">✕ Zurücksetzen</button>
+        </div>
+      </div>
+
+      <!-- Résumé mensuel -->
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:22px;" id="txStatsGrid">
+        <div class="stat-card">
+          <div class="stat-icon-wrap icon-bg-mint">📥</div>
+          <div class="stat-label">Eingänge (gesamt)</div>
+          <div class="stat-value" id="sumIn">…</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap icon-bg-pink">📤</div>
+          <div class="stat-label">Ausgänge (gesamt)</div>
+          <div class="stat-value" id="sumOut">…</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-wrap icon-bg-blue">📊</div>
+          <div class="stat-label">Transaktionen</div>
+          <div class="stat-value" id="sumTotal">…</div>
+        </div>
+      </div>
+
+      <!-- Tableau de transactions -->
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:0.95rem;">
+            Alle Transaktionen
+            <span id="txCount" style="color:var(--text2);font-weight:500;font-size:0.82rem;margin-left:6px;"></span>
+          </span>
+        </div>
+        <div id="txTableWrap">
+          <div class="loading-block"><div class="spinner"></div>Laden…</div>
+        </div>
+        <div style="padding:16px 22px;border-top:1px solid var(--border);" id="paginationWrap"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal détail transaction -->
+<div class="modal-overlay" id="txDetailModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-title">Transaktionsdetails</div>
+    <button class="modal-close" onclick="UI.closeModal('txDetailModal')">✕</button>
+    <div id="txDetailContent"></div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  let currentPage = 1;
+  let searchTimer = null;
+  const LIMIT = 15;
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    renderSidebar('transactions');
+    await loadUserData();
+    await loadTransactions(1);
+    await loadSummary();
+  });
+
+  /* ── Chargement des transactions avec filtres ── */
+  async function loadTransactions(page = 1) {
+    currentPage = page;
+    const wrap = document.getElementById('txTableWrap');
+    wrap.innerHTML = '<div class="loading-block"><div class="spinner"></div>Laden…</div>';
+
+    const params = new URLSearchParams({
+      page,
+      limit: LIMIT,
+      ...(document.getElementById('searchInput').value && { search: document.getElementById('searchInput').value }),
+      ...(document.getElementById('typeFilter').value  && { type:   document.getElementById('typeFilter').value }),
+      ...(document.getElementById('dirFilter').value   && { direction: document.getElementById('dirFilter').value }),
+      ...(document.getElementById('dateFrom').value    && { dateFrom: document.getElementById('dateFrom').value }),
+      ...(document.getElementById('dateTo').value      && { dateTo:   document.getElementById('dateTo').value }),
+    });
+
+    const res = await Api.get(`/transactions?${params}`);
+
+    if (!res?.ok) { UI.emptyState('txTableWrap', 'Fehler beim Laden der Transaktionen.', '⚠️'); return; }
+
+    const { transactions, total, pages } = res.data;
+    document.getElementById('txCount').textContent = `(${total} gesamt)`;
+
+    if (!transactions?.length) {
+      UI.emptyState('txTableWrap', 'Keine Transaktionen gefunden.', '📭');
+      document.getElementById('paginationWrap').innerHTML = '';
+      return;
+    }
+
+    /* Tableau */
+    const accountId = currentAccount?._id;
+    wrap.innerHTML = `
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Typ</th>
+            <th>Beschreibung</th>
+            <th>Datum</th>
+            <th style="text-align:right;">Betrag</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${transactions.map(tx => buildTxRow(tx, accountId)).join('')}
+        </tbody>
+      </table>
+    `;
+
+    /* Pagination */
+    renderPagination(page, pages);
+  }
+
+  /* ── Construction d'une ligne de tableau ── */
+  function buildTxRow(tx, accountId) {
+    const isIncoming = tx.toAccount?._id === accountId || tx.toAccount === accountId
+      || ['deposit','loan_disbursement','admin_credit'].includes(tx.type);
+    const amountColor = isIncoming ? 'var(--mint)' : 'var(--danger)';
+    const prefix      = isIncoming ? '+' : '−';
+    const typeLbl     = {
+      transfer:'Überweisung', deposit:'Einzahlung', loan_disbursement:'Kreditauszahlung',
+      loan_repayment:'Kreditrückzahlung', admin_credit:'Gutschrift', admin_debit:'Belastung', withdrawal:'Auszahlung'
+    }[tx.type] || tx.type;
+
+    const statusBadge = {
+      completed: '<span class="badge badge-success">Abgeschlossen</span>',
+      pending:   '<span class="badge badge-warning">Ausstehend</span>',
+      failed:    '<span class="badge badge-danger">Fehlgeschlagen</span>',
+      cancelled: '<span class="badge badge-neutral">Storniert</span>',
+    }[tx.status] || '';
+
+    return `
+      <tr>
+        <td><strong>${typeLbl}</strong></td>
+        <td style="color:var(--text2);max-width:200px;">${Format.truncate(tx.description || '—', 35)}</td>
+        <td style="white-space:nowrap;">${Format.datetime(tx.createdAt)}</td>
+        <td style="text-align:right;font-family:'Sora',sans-serif;font-weight:700;color:${amountColor};">
+          ${prefix}${Format.currency(tx.amount)}
+        </td>
+        <td>${statusBadge}</td>
+        <td><button class="btn btn-outline btn-sm btn-icon" onclick='showTxDetail(${JSON.stringify(tx)})' title="Details">🔍</button></td>
+      </tr>
+    `;
+  }
+
+  /* ── Détail d'une transaction ── */
+  function showTxDetail(tx) {
+    const isIncoming = ['deposit','loan_disbursement','admin_credit'].includes(tx.type)
+      || tx.toAccount === currentAccount?._id || tx.toAccount?._id === currentAccount?._id;
+
+    document.getElementById('txDetailContent').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="summary-row"><span class="summary-key">Art</span><span class="summary-val">${tx.type}</span></div>
+        <div class="summary-row"><span class="summary-key">Betrag</span>
+          <span class="summary-val" style="color:${isIncoming?'var(--mint)':'var(--danger)'};font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:800;">
+            ${isIncoming?'+':'−'}${Format.currency(tx.amount)}
+          </span></div>
+        <div class="summary-row"><span class="summary-key">Datum</span><span class="summary-val">${Format.datetime(tx.createdAt)}</span></div>
+        <div class="summary-row"><span class="summary-key">Status</span><span class="summary-val">${tx.status}</span></div>
+        ${tx.description?`<div class="summary-row"><span class="summary-key">Beschreibung</span><span class="summary-val">${tx.description}</span></div>`:''}
+        ${tx.balanceAfter!=null?`<div class="summary-row"><span class="summary-key">Kontostand danach</span><span class="summary-val">${Format.currency(tx.balanceAfter)}</span></div>`:''}
+        <div class="summary-row"><span class="summary-key">Transaktions-ID</span><span class="summary-val" style="font-size:0.72rem;">${tx._id}</span></div>
+      </div>
+    `;
+    UI.openModal('txDetailModal');
+  }
+
+  /* ── Pagination ── */
+  function renderPagination(current, total) {
+    if (total <= 1) { document.getElementById('paginationWrap').innerHTML = ''; return; }
+    let html = '<div class="pagination">';
+    if (current > 1) html += `<button class="page-btn" onclick="loadTransactions(${current-1})">‹</button>`;
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || Math.abs(i - current) <= 2) {
+        html += `<button class="page-btn ${i===current?'active':''}" onclick="loadTransactions(${i})">${i}</button>`;
+      } else if (Math.abs(i - current) === 3) {
+        html += `<span style="color:var(--text3);padding:7px 4px;">…</span>`;
+      }
+    }
+    if (current < total) html += `<button class="page-btn" onclick="loadTransactions(${current+1})">›</button>`;
+    html += '</div>';
+    document.getElementById('paginationWrap').innerHTML = html;
+  }
+
+  /* ── Résumé global ── */
+  async function loadSummary() {
+    const res = await Api.get('/transactions/stats');
+    if (!res?.ok) return;
+    document.getElementById('sumIn').textContent    = Format.currency(res.data.incoming || 0);
+    document.getElementById('sumOut').textContent   = Format.currency(res.data.outgoing || 0);
+    document.getElementById('sumTotal').textContent = res.data.total || 0;
+  }
+
+  /* ── Télécharger le relevé PDF ── */
+  async function downloadStatement() {
+    const btn = document.getElementById('downloadBtn');
+    UI.setLoading(btn, true);
+    try {
+      const resp = await fetch(`${CONFIG.API_BASE}/statements/download`, {
+        headers: { 'Authorization': `Bearer ${Auth.getToken()}` }
+      });
+      if (!resp.ok) throw new Error('Fehler');
+      const blob = await resp.blob();
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href     = url;
+      a.download = `kontoauszug-${new Date().toISOString().slice(0,10)}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      Toast.success('Kontoauszug heruntergeladen!');
+    } catch {
+      Toast.error('Download fehlgeschlagen');
+    }
+    UI.setLoading(btn, false, '📄 Kontoauszug (PDF)');
+  }
+
+  /* ── Filtre avec délai ── */
+  function debounceSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadTransactions(1), 400);
+  }
+
+  /* ── Réinitialiser les filtres ── */
+  function clearFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('typeFilter').value  = '';
+    document.getElementById('dirFilter').value   = '';
+    document.getElementById('dateFrom').value    = '';
+    document.getElementById('dateTo').value      = '';
+    loadTransactions(1);
+  }
+</script>
+</body>
+</html>

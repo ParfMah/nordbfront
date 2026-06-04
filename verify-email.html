@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>E-Mail bestätigen — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/nav.css"/>
+  <style>
+    body { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .verify-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 48px 40px;
+      width: 100%; max-width: 440px; text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .icon-wrap {
+      width: 70px; height: 70px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; margin: 0 auto 24px;
+    }
+    .icon-loading { background: rgba(255,184,0,0.1); border: 1px solid rgba(255,184,0,0.25); animation: pulse 1.5s infinite; }
+    .icon-success { background: rgba(0,214,143,0.1); border: 1px solid rgba(0,214,143,0.25); }
+    .icon-error   { background: rgba(255,77,109,0.1); border: 1px solid rgba(255,77,109,0.25); }
+    @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
+    h1 { font-family:'Sora',sans-serif; font-size:1.5rem; font-weight:800; margin-bottom:12px; }
+    p  { font-size:0.875rem; color:var(--text2); line-height:1.65; margin-bottom:24px; }
+    .logo { display:flex; align-items:center; gap:10px; justify-content:center; margin-bottom:32px; text-decoration:none; }
+    .logo-icon { width:36px; height:36px; background:var(--grad); border-radius:9px; display:flex; align-items:center; justify-content:center; font-family:'Sora',sans-serif; font-weight:800; color:#fff; }
+    .logo-name { font-family:'Sora',sans-serif; font-size:1.1rem; font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  </style>
+  <style>body{padding-top:var(--nav-h);}</style>
+</head>
+<body data-nav-solid="true">
+<div class="verify-card">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">N</div>
+    <span class="logo-name">NordBank</span>
+  </a>
+
+  <!-- État de chargement -->
+  <div id="stateLoading">
+    <div class="icon-wrap icon-loading">⏳</div>
+    <h1>E-Mail wird bestätigt…</h1>
+    <p>Bitte warten Sie einen Moment.</p>
+  </div>
+
+  <!-- Succès -->
+  <div id="stateSuccess" style="display:none;">
+    <div class="icon-wrap icon-success">✅</div>
+    <h1 style="color:var(--mint);">E-Mail bestätigt!</h1>
+    <p>Ihr Konto wurde erfolgreich aktiviert. Sie können sich jetzt anmelden.</p>
+    <a href="login.html" class="btn btn-primary btn-full">Jetzt anmelden →</a>
+  </div>
+
+  <!-- Erreur -->
+  <div id="stateError" style="display:none;">
+    <div class="icon-wrap icon-error">❌</div>
+    <h1 style="color:var(--danger);">Link ungültig</h1>
+    <p id="errorMsg">Der Bestätigungslink ist ungültig oder abgelaufen.</p>
+    <a href="register.html" class="btn btn-outline btn-full">Erneut registrieren</a>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  (async () => {
+    /* Extraire le token de l'URL */
+    const token = new URLSearchParams(window.location.search).get('token');
+
+    if (!token) {
+      document.getElementById('stateLoading').style.display = 'none';
+      document.getElementById('stateError').style.display = 'block';
+      return;
+    }
+
+    /* Appel API de vérification */
+    const res = await Api.get(`/auth/verify/${token}`);
+
+    document.getElementById('stateLoading').style.display = 'none';
+
+    if (res?.ok && res.data.success) {
+      document.getElementById('stateSuccess').style.display = 'block';
+      /* Redirection automatique après 3 secondes */
+      setTimeout(() => { window.location.href = 'login.html'; }, 3000);
+    } else {
+      document.getElementById('stateError').style.display = 'block';
+      if (res?.data?.message) {
+        document.getElementById('errorMsg').textContent = res.data.message;
+      }
+    }
+  })();
+</script>
+</body>
+</html>

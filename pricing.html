@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kontomodelle — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/nav.css"/>
+  <style>
+    body { padding-top: var(--nav-h); }
+    .page-hero { padding:70px 48px 60px; background:var(--surf); border-bottom:1px solid var(--border); text-align:center; }
+    .page-hero-title { font-family:'Sora',sans-serif; font-size:2.6rem; font-weight:800; margin-bottom:14px; }
+    .page-hero-sub   { font-size:1rem; color:var(--text2); max-width:500px; margin:0 auto; line-height:1.7; }
+    .section-badge { display:inline-block; padding:5px 14px; background:rgba(255,184,0,.1); border:1px solid rgba(255,184,0,.2); border-radius:var(--r-full); font-size:.74rem; font-weight:700; color:var(--gold); letter-spacing:.06em; text-transform:uppercase; margin-bottom:14px; }
+    .pricing-section { max-width:1000px; margin:0 auto; padding:70px 48px; }
+    .pricing-grid    { display:grid; grid-template-columns:1fr 1.08fr 1fr; gap:22px; align-items:start; }
+    .p-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r-xl); padding:32px; position:relative; transition:var(--transition); }
+    .p-card.featured { border-color:rgba(0,214,143,.35); background:linear-gradient(160deg,var(--card) 0%,rgba(0,214,143,.04) 100%); transform:scale(1.04); }
+    .p-badge { position:absolute; top:-14px; left:50%; transform:translateX(-50%); padding:4px 18px; background:var(--grad); border-radius:var(--r-full); font-size:.72rem; font-weight:700; color:#fff; white-space:nowrap; }
+    .p-plan  { font-size:.78rem; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
+    .p-price { font-family:'Sora',sans-serif; font-size:2.6rem; font-weight:800; margin-bottom:4px; }
+    .p-period{ font-size:.82rem; color:var(--text2); margin-bottom:26px; }
+    .p-features { list-style:none; display:flex; flex-direction:column; gap:11px; margin-bottom:28px; }
+    .p-feature  { display:flex; align-items:center; gap:10px; font-size:.875rem; color:var(--text2); }
+    .p-check    { color:var(--mint); font-size:.9rem; flex-shrink:0; }
+    .p-disabled { color:var(--text3); }
+    /* Comparaison table */
+    .compare-section { background:var(--surf); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:70px 48px; }
+    .compare-inner   { max-width:900px; margin:0 auto; }
+    .compare-table   { width:100%; border-collapse:collapse; margin-top:36px; }
+    .compare-table th { padding:14px 16px; text-align:center; font-family:'Sora',sans-serif; font-weight:700; font-size:.875rem; color:var(--text); }
+    .compare-table th:first-child { text-align:left; }
+    .compare-table td { padding:13px 16px; border-top:1px solid var(--border-soft); font-size:.84rem; text-align:center; }
+    .compare-table td:first-child { text-align:left; color:var(--text2); }
+    .compare-table tr:hover td { background:rgba(255,255,255,.015); }
+    .check-yes { color:var(--mint); font-size:1rem; }
+    .check-no  { color:var(--text3); }
+    .faq-mini  { max-width:700px; margin:0 auto; padding:70px 48px; }
+    .faq-title { font-family:'Sora',sans-serif; font-size:1.6rem; font-weight:800; text-align:center; margin-bottom:32px; }
+    .faq-item  { border-bottom:1px solid var(--border); }
+    .faq-q     { width:100%; background:none; border:none; padding:18px 0; text-align:left; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:.9rem; font-weight:600; color:var(--text); transition:var(--transition); }
+    .faq-q:hover { color:var(--mint); }
+    .faq-arrow { font-size:.75rem; color:var(--text2); transition:var(--transition); }
+    .faq-item.open .faq-arrow { transform:rotate(180deg); color:var(--mint); }
+    .faq-a     { font-size:.875rem; color:var(--text2); max-height:0; overflow:hidden; transition:max-height .3s ease,padding .3s ease; line-height:1.75; }
+    .faq-item.open .faq-a { max-height:200px; padding-bottom:18px; }
+    footer { background:var(--surf); border-top:1px solid var(--border); padding:28px 48px; }
+    .footer-bottom { max-width:1100px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .footer-copy { font-size:.76rem; color:var(--text3); }
+    @media(max-width:900px)  { .pricing-grid{grid-template-columns:1fr;max-width:420px;margin:0 auto;} .p-card.featured{transform:none;} }
+    @media(max-width:640px)  { .page-hero,.pricing-section,.compare-section,.faq-mini{padding-left:20px;padding-right:20px;} .page-hero-title{font-size:2rem;} .compare-section{overflow-x:auto;} }
+  </style>
+</head>
+<body data-nav-solid="true">
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+
+<div class="page-hero">
+  <div class="section-badge">Kontomodelle</div>
+  <h1 class="page-hero-title">Einfach. Transparent. Fair.</h1>
+  <p class="page-hero-sub">Wählen Sie das Konto, das zu Ihnen passt. Keine versteckten Gebühren, keine Überraschungen.</p>
+</div>
+
+<section class="pricing-section">
+  <div class="pricing-grid">
+    <!-- Basis -->
+    <div class="p-card">
+      <div class="p-plan">Basis</div>
+      <div class="p-price">€ 0</div>
+      <div class="p-period">Kostenlos für immer</div>
+      <ul class="p-features">
+        <li class="p-feature"><span class="p-check">✓</span>Deutsche IBAN</li>
+        <li class="p-feature"><span class="p-check">✓</span>Sofortüberweisungen</li>
+        <li class="p-feature"><span class="p-check">✓</span>Kontoauszüge (PDF)</li>
+        <li class="p-feature"><span class="p-check">✓</span>2FA-Schutz</li>
+        <li class="p-feature"><span class="p-check">✓</span>KYC-Verifizierung</li>
+        <li class="p-feature p-disabled"><span>—</span>Daueraufträge</li>
+        <li class="p-feature p-disabled"><span>—</span>Sofortkredite</li>
+        <li class="p-feature p-disabled"><span>—</span>Stripe-Einzahlungen</li>
+      </ul>
+      <a href="register.html" class="btn btn-outline btn-full">Jetzt starten</a>
+    </div>
+    <!-- Plus -->
+    <div class="p-card featured">
+      <div class="p-badge">⭐ Empfohlen</div>
+      <div class="p-plan">Plus</div>
+      <div class="p-price text-grad">€ 4,99</div>
+      <div class="p-period">pro Monat</div>
+      <ul class="p-features">
+        <li class="p-feature"><span class="p-check">✓</span>Alles aus Basis</li>
+        <li class="p-feature"><span class="p-check">✓</span>Unbegrenzte Daueraufträge</li>
+        <li class="p-feature"><span class="p-check">✓</span>Sofortkredite bis 10.000 €</li>
+        <li class="p-feature"><span class="p-check">✓</span>Stripe-Einzahlungen</li>
+        <li class="p-feature"><span class="p-check">✓</span>Prioritäts-Support</li>
+        <li class="p-feature"><span class="p-check">✓</span>Erweiterte Auswertungen</li>
+      </ul>
+      <a href="register.html" class="btn btn-primary btn-full">Plus aktivieren</a>
+    </div>
+    <!-- Business -->
+    <div class="p-card">
+      <div class="p-plan">Business</div>
+      <div class="p-price">€ 14,99</div>
+      <div class="p-period">pro Monat</div>
+      <ul class="p-features">
+        <li class="p-feature"><span class="p-check">✓</span>Alles aus Plus</li>
+        <li class="p-feature"><span class="p-check">✓</span>Multi-IBAN</li>
+        <li class="p-feature"><span class="p-check">✓</span>API-Zugang</li>
+        <li class="p-feature"><span class="p-check">✓</span>Teamverwaltung</li>
+        <li class="p-feature"><span class="p-check">✓</span>Dedizierter Berater</li>
+        <li class="p-feature"><span class="p-check">✓</span>SLA 99,9 %</li>
+      </ul>
+      <a href="register.html" class="btn btn-outline btn-full">Business wählen</a>
+    </div>
+  </div>
+</section>
+
+<section class="compare-section">
+  <div class="compare-inner">
+    <h2 style="font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;text-align:center;margin-bottom:8px;">Detaillierter Vergleich</h2>
+    <p style="text-align:center;color:var(--text2);font-size:.9rem;">Alle Konten auf einen Blick</p>
+    <div style="overflow-x:auto;">
+      <table class="compare-table">
+        <thead><tr>
+          <th>Funktion</th>
+          <th>Basis</th>
+          <th style="color:var(--mint);">Plus</th>
+          <th>Business</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Deutsche IBAN</td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+          <tr><td>Sofortüberweisungen</td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+          <tr><td>PDF-Kontoauszüge</td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+          <tr><td>2FA-Schutz</td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+          <tr><td>Daueraufträge</td><td><span class="check-no">—</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+          <tr><td>Sofortkredite</td><td><span class="check-no">—</span></td><td>bis 10.000 €</td><td>bis 50.000 €</td></tr>
+          <tr><td>Stripe-Einzahlungen</td><td><span class="check-no">—</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+          <tr><td>Multi-IBAN</td><td><span class="check-no">—</span></td><td><span class="check-no">—</span></td><td><span class="check-yes">✓</span></td></tr>
+          <tr><td>API-Zugang</td><td><span class="check-no">—</span></td><td><span class="check-no">—</span></td><td><span class="check-yes">✓</span></td></tr>
+          <tr><td>Support</td><td>Standard</td><td>Priorität</td><td>Dediziert</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="faq-mini">
+  <h2 class="faq-title">Häufige Fragen zu den Konten</h2>
+  <div class="faq-item">
+    <button class="faq-q" onclick="this.closest('.faq-item').classList.toggle('open')">Ist das Basis-Konto wirklich kostenlos? <span class="faq-arrow">▼</span></button>
+    <div class="faq-a">Ja, völlig kostenlos — ohne Kontoführungsgebühren, ohne versteckte Kosten. Sie erhalten eine deutsche IBAN, können Überweisungen tätigen und Kontoauszüge herunterladen.</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="this.closest('.faq-item').classList.toggle('open')">Kann ich jederzeit das Kontomodell wechseln? <span class="faq-arrow">▼</span></button>
+    <div class="faq-a">Ja, Sie können jederzeit upgraden oder downgraden. Beim Downgrade bleiben alle Ihre Daten und Transaktionen erhalten.</div>
+  </div>
+  <div class="faq-item">
+    <button class="faq-q" onclick="this.closest('.faq-item').classList.toggle('open')">Gibt es eine Kündigungsfrist? <span class="faq-arrow">▼</span></button>
+    <div class="faq-a">Nein. Sie können Ihr Konto jederzeit ohne Frist kündigen. Das Basis-Konto ist dauerhaft kostenlos und kann nicht aufgekündigt werden.</div>
+  </div>
+  <div style="text-align:center;margin-top:28px;"><a href="faq.html" class="btn btn-outline btn-sm">Alle FAQs ansehen →</a></div>
+</section>
+
+<footer>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 NordBank GmbH · <a href="about.html" style="color:var(--text3);">Über uns</a> · <a href="contact.html" style="color:var(--text3);">Kontakt</a></p>
+    <span class="badge badge-success">🟢 Alle Systeme stabil</span>
+  </div>
+</footer>
+</body>
+</html>

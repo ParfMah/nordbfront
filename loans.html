@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kredite — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title">Kredite</span>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:.84rem;color:var(--text2);">Guthaben: <span id="topbarBalanceVal" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--mint);">…</span></span>
+        <div class="user-avatar" id="topbarAvatar" onclick="window.location.href='profile.html'" style="cursor:pointer;">?</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Kreditverwaltung</h1>
+          <p class="page-subtitle">Beantragen Sie einen Sofortkredit oder verwalten Sie bestehende Kredite.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="UI.openModal('loanModal')">+ Kredit beantragen</button>
+      </div>
+
+      <!-- Calcul de crédit interactif -->
+      <div class="card" style="margin-bottom:22px;background:linear-gradient(135deg,rgba(255,184,0,0.05),rgba(37,99,235,0.05));border-color:rgba(255,184,0,0.15);">
+        <h3 style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:18px;color:var(--gold);">🧮 Kreditrechner</h3>
+        <div class="grid-3" style="align-items:end;">
+          <div>
+            <label class="form-label">Kreditbetrag</label>
+            <input type="range" id="calcAmount" min="500" max="50000" step="500" value="5000"
+              oninput="updateCalc()" style="width:100%;accent-color:var(--gold);" class="mt-8"/>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;">
+              <span style="font-size:0.72rem;color:var(--text3);">500 €</span>
+              <span id="calcAmountVal" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--gold);">5.000 €</span>
+              <span style="font-size:0.72rem;color:var(--text3);">50.000 €</span>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">Laufzeit (Monate)</label>
+            <input type="range" id="calcMonths" min="3" max="84" step="3" value="24"
+              oninput="updateCalc()" style="width:100%;accent-color:var(--mint);" class="mt-8"/>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;">
+              <span style="font-size:0.72rem;color:var(--text3);">3 M.</span>
+              <span id="calcMonthsVal" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--mint);">24 Monate</span>
+              <span style="font-size:0.72rem;color:var(--text3);">84 M.</span>
+            </div>
+          </div>
+          <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-md);padding:16px;text-align:center;">
+            <div style="font-size:0.72rem;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Monatliche Rate</div>
+            <div id="calcMonthly" style="font-family:'Sora',sans-serif;font-size:1.6rem;font-weight:800;background:var(--grad-gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">—</div>
+            <div style="font-size:0.72rem;color:var(--text3);margin-top:6px;">Eff. Jahreszins: <strong style="color:var(--text2);">5,90 %</strong></div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;gap:20px;font-size:0.82rem;">
+          <span>Gesamtrückzahlung: <strong id="calcTotal" style="color:var(--text);">—</strong></span>
+          <span>Gesamtzinsen: <strong id="calcInterest" style="color:var(--danger);">—</strong></span>
+        </div>
+        <button class="btn btn-gold btn-sm" style="margin-top:14px;" onclick="prefillLoanFromCalc()">
+          Diesen Kredit beantragen →
+        </button>
+      </div>
+
+      <!-- Onglets -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchLoanTab('all',this)">Alle Anträge</button>
+        <button class="tab-btn" onclick="switchLoanTab('pending',this)">⏳ Ausstehend</button>
+        <button class="tab-btn" onclick="switchLoanTab('approved',this)">✅ Genehmigt</button>
+        <button class="tab-btn" onclick="switchLoanTab('rejected',this)">❌ Abgelehnt</button>
+      </div>
+
+      <div id="loansContainer">
+        <div class="loading-block"><div class="spinner"></div>Kredite werden geladen…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal demande de crédit -->
+<div class="modal-overlay" id="loanModal">
+  <div class="modal-box" style="max-width:500px;">
+    <div class="modal-title">🏦 Kredit beantragen</div>
+    <button class="modal-close" onclick="UI.closeModal('loanModal')">✕</button>
+
+    <div class="alert alert-danger" id="loanAlert"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="loanAmount">Gewünschter Betrag (EUR)</label>
+      <input type="number" id="loanAmount" class="form-input" placeholder="z. B. 5000" min="100" max="50000" step="100" oninput="updateModalCalc()"/>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="setLoanAmount(1000)">1.000 €</button>
+        <button class="btn btn-outline btn-sm" onclick="setLoanAmount(5000)">5.000 €</button>
+        <button class="btn btn-outline btn-sm" onclick="setLoanAmount(10000)">10.000 €</button>
+        <button class="btn btn-outline btn-sm" onclick="setLoanAmount(25000)">25.000 €</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="loanDuration">Laufzeit</label>
+      <select id="loanDuration" class="form-input form-select" onchange="updateModalCalc()">
+        <option value="6">6 Monate</option>
+        <option value="12">12 Monate</option>
+        <option value="24" selected>24 Monate</option>
+        <option value="36">36 Monate</option>
+        <option value="48">48 Monate</option>
+        <option value="60">60 Monate</option>
+        <option value="84">84 Monate</option>
+      </select>
+    </div>
+
+    <div id="modalCalcInfo" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;margin-bottom:18px;display:none;">
+      <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+        <span style="color:var(--text2);">Monatliche Rate:</span>
+        <span id="modalMonthly" style="font-weight:700;color:var(--mint);">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-top:6px;">
+        <span style="color:var(--text2);">Gesamtbetrag:</span>
+        <span id="modalTotal" style="font-weight:600;color:var(--text);">—</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="loanPurpose">Verwendungszweck <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+      <textarea id="loanPurpose" class="form-input form-textarea" placeholder="Wofür benötigen Sie den Kredit?" style="min-height:70px;"></textarea>
+    </div>
+
+    <div style="padding:12px;background:rgba(255,184,0,0.06);border:1px solid rgba(255,184,0,0.15);border-radius:var(--r-md);margin-bottom:18px;">
+      <div style="font-size:0.8rem;color:var(--text2);line-height:1.6;">
+        ⚠️ Ihr Kreditantrag wird von unserem Team geprüft. Im Falle einer Genehmigung wird der Betrag sofort Ihrem Konto gutgeschrieben. Effektiver Jahreszins: <strong style="color:var(--gold);">5,90 %</strong>.
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-full" id="loanSubmitBtn" onclick="submitLoan()">
+      Kreditantrag einreichen →
+    </button>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const INTEREST_RATE = 5.9;
+  let currentLoanFilter = 'all';
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    renderSidebar('loans');
+    await loadUserData();
+    updateCalc();
+    loadLoans('all');
+  });
+
+  /* ── Calcul de la mensualité ── */
+  function calcMonthly(principal, months) {
+    const r = INTEREST_RATE / 100 / 12;
+    if (r === 0) return principal / months;
+    return (principal * r * Math.pow(1+r, months)) / (Math.pow(1+r, months) - 1);
+  }
+
+  /* ── Mise à jour du calculateur externe ── */
+  function updateCalc() {
+    const amount = parseInt(document.getElementById('calcAmount').value);
+    const months = parseInt(document.getElementById('calcMonths').value);
+    const monthly = calcMonthly(amount, months);
+    const total   = monthly * months;
+
+    document.getElementById('calcAmountVal').textContent  = Format.currency(amount);
+    document.getElementById('calcMonthsVal').textContent  = `${months} Monate`;
+    document.getElementById('calcMonthly').textContent    = Format.currency(monthly);
+    document.getElementById('calcTotal').textContent      = Format.currency(total);
+    document.getElementById('calcInterest').textContent   = Format.currency(total - amount);
+  }
+
+  /* ── Calcul modal ── */
+  function updateModalCalc() {
+    const amount = parseFloat(document.getElementById('loanAmount').value) || 0;
+    const months = parseInt(document.getElementById('loanDuration').value) || 24;
+    if (amount < 100) { document.getElementById('modalCalcInfo').style.display = 'none'; return; }
+    const monthly = calcMonthly(amount, months);
+    document.getElementById('modalMonthly').textContent = Format.currency(monthly);
+    document.getElementById('modalTotal').textContent   = Format.currency(monthly * months);
+    document.getElementById('modalCalcInfo').style.display = 'block';
+  }
+
+  function setLoanAmount(v) {
+    document.getElementById('loanAmount').value = v;
+    updateModalCalc();
+  }
+
+  /* ── Pré-remplir depuis le calculateur ── */
+  function prefillLoanFromCalc() {
+    const amount = document.getElementById('calcAmount').value;
+    const months = document.getElementById('calcMonths').value;
+    document.getElementById('loanAmount').value   = amount;
+    document.getElementById('loanDuration').value = months;
+    updateModalCalc();
+    UI.openModal('loanModal');
+  }
+
+  /* ── Switcher d'onglets ── */
+  function switchLoanTab(status, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentLoanFilter = status;
+    loadLoans(status);
+  }
+
+  /* ── Chargement des prêts ── */
+  async function loadLoans(status = 'all') {
+    const container = document.getElementById('loansContainer');
+    container.innerHTML = '<div class="loading-block"><div class="spinner"></div>Laden…</div>';
+
+    const params = status === 'all' ? '' : `?status=${status}`;
+    const res    = await Api.get(`/loans${params}`);
+
+    if (!res?.ok) { UI.emptyState(container, 'Fehler beim Laden.', '⚠️'); return; }
+
+    const loans = res.data.loans || [];
+    if (!loans.length) {
+      UI.emptyState(container, 'Keine Kreditanträge vorhanden.', '🏦');
+      return;
+    }
+
+    container.innerHTML = loans.map(loan => buildLoanCard(loan)).join('');
+  }
+
+  /* ── Construction d'une carte de prêt ── */
+  function buildLoanCard(loan) {
+    const statusMap = {
+      pending:     { lbl:'Wird geprüft',   cls:'badge-warning', icon:'⏳' },
+      approved:    { lbl:'Genehmigt',      cls:'badge-success', icon:'✅' },
+      rejected:    { lbl:'Abgelehnt',      cls:'badge-danger',  icon:'❌' },
+      disbursed:   { lbl:'Ausgezahlt',     cls:'badge-success', icon:'💸' },
+      repaid:      { lbl:'Zurückgezahlt',  cls:'badge-neutral', icon:'🔒' },
+    };
+    const s = statusMap[loan.status] || { lbl: loan.status, cls:'badge-neutral', icon:'?' };
+
+    return `
+      <div class="loan-card">
+        <div class="loan-card-header">
+          <div>
+            <div class="loan-amount text-grad">${Format.currency(loan.amount)}</div>
+            <div style="font-size:0.78rem;color:var(--text2);margin-top:4px;">Beantragt am ${Format.date(loan.createdAt)}</div>
+          </div>
+          <span class="badge ${s.cls}">${s.icon} ${s.lbl}</span>
+        </div>
+        <div class="loan-details">
+          <div class="loan-detail-item">
+            <span class="loan-detail-label">Laufzeit</span>
+            <span class="loan-detail-value">${loan.durationMonths} Monate</span>
+          </div>
+          <div class="loan-detail-item">
+            <span class="loan-detail-label">Monatsrate</span>
+            <span class="loan-detail-value">${Format.currency(loan.monthlyPayment)}</span>
+          </div>
+          <div class="loan-detail-item">
+            <span class="loan-detail-label">Zinssatz</span>
+            <span class="loan-detail-value">${loan.interestRate} %</span>
+          </div>
+        </div>
+        ${loan.purpose ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-soft);font-size:0.82rem;color:var(--text2);">📝 ${loan.purpose}</div>` : ''}
+        ${loan.rejectionReason ? `<div style="margin-top:10px;padding:10px;background:rgba(255,77,109,0.07);border-radius:var(--r-sm);font-size:0.8rem;color:#ff7090;">❌ Ablehnungsgrund: ${loan.rejectionReason}</div>` : ''}
+      </div>
+    `;
+  }
+
+  /* ── Soumission de la demande de prêt ── */
+  async function submitLoan() {
+    const amount   = parseFloat(document.getElementById('loanAmount').value);
+    const duration = parseInt(document.getElementById('loanDuration').value);
+    const purpose  = document.getElementById('loanPurpose').value.trim();
+    const btn      = document.getElementById('loanSubmitBtn');
+
+    document.getElementById('loanAlert').classList.remove('show');
+
+    if (!Validate.amount(amount) || amount < 100 || amount > 50000) {
+      UI.showAlert('loanAlert', 'Bitte geben Sie einen Betrag zwischen 100 € und 50.000 € ein.');
+      return;
+    }
+
+    UI.setLoading(btn, true);
+    const res = await Api.post('/loans/request', { amount, durationMonths: duration, purpose });
+    UI.setLoading(btn, false, 'Kreditantrag einreichen →');
+
+    if (res?.ok && res.data.success) {
+      UI.closeModal('loanModal');
+      Toast.success('Kreditantrag eingereicht!', 'Sie werden per E-Mail über das Ergebnis informiert.');
+      document.getElementById('loanAmount').value = '';
+      document.getElementById('loanPurpose').value = '';
+      loadLoans(currentLoanFilter);
+    } else {
+      UI.showAlert('loanAlert', res?.data?.message || 'Fehler beim Einreichen des Antrags.');
+    }
+  }
+</script>
+</body>
+</html>

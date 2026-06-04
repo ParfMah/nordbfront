@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Anmelden — NordBank</title>
+
+  <!-- Polices Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/auth.css"/>
+  <link rel="stylesheet" href="css/nav.css"/>
+  <style>body{padding-top:var(--nav-h);}</style>
+</head>
+<body data-nav-solid="true">
+
+<div class="auth-page">
+
+  <!-- ══ PANNEAU GAUCHE (visuel) ══ -->
+  <div class="auth-visual">
+    <div class="auth-halo-bottom"></div>
+
+    <!-- Logo -->
+    <a href="index.html" class="auth-logo">
+      <div class="auth-logo-icon">N</div>
+      <span class="auth-logo-text">NordBank</span>
+    </a>
+
+    <!-- Contenu central -->
+    <div class="auth-visual-content">
+      <h2 class="auth-visual-headline">
+        Willkommen zurück bei<br/>
+        <span class="text-grad">Ihrem Konto.</span>
+      </h2>
+      <p class="auth-visual-sub">
+        Verwalten Sie Ihr Geld, tätigen Sie Überweisungen und behalten Sie den Überblick — alles an einem Ort.
+      </p>
+
+      <div class="auth-features">
+        <div class="auth-feature-item">
+          <div class="feature-icon-wrap icon-wrap-mint">⚡</div>
+          <div>
+            <div class="feature-text-title">Sofortüberweisungen</div>
+            <div class="feature-text-sub">In Echtzeit an jeden NordBank-Nutzer</div>
+          </div>
+        </div>
+        <div class="auth-feature-item">
+          <div class="feature-icon-wrap icon-wrap-gold">📊</div>
+          <div>
+            <div class="feature-text-title">Kontoübersicht</div>
+            <div class="feature-text-sub">Alle Transaktionen auf einen Blick</div>
+          </div>
+        </div>
+        <div class="auth-feature-item">
+          <div class="feature-icon-wrap icon-wrap-blue">🛡️</div>
+          <div>
+            <div class="feature-text-title">2FA-Schutz</div>
+            <div class="feature-text-sub">Maximale Sicherheit für Ihr Konto</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats de confiance -->
+    <div class="auth-trust">
+      <div class="trust-item">
+        <span class="trust-value">12.000+</span>
+        <span class="trust-label">Kunden</span>
+      </div>
+      <div class="trust-item">
+        <span class="trust-value">€ 0</span>
+        <span class="trust-label">Kontogebühr</span>
+      </div>
+      <div class="trust-item">
+        <span class="trust-value">99,9%</span>
+        <span class="trust-label">Verfügbarkeit</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PANNEAU DROIT (formulaire) ══ -->
+  <div class="auth-form-panel">
+    <div class="auth-form-box">
+
+      <!-- En-tête -->
+      <div class="auth-form-header">
+        <h1 class="auth-form-title">Anmelden</h1>
+        <p class="auth-form-sub">Geben Sie Ihre Zugangsdaten ein, um auf Ihr Konto zuzugreifen.</p>
+      </div>
+
+      <!-- Alerte d'erreur/succès -->
+      <div class="alert alert-danger" id="loginAlert"></div>
+      <div class="alert alert-warning" id="twoFaAlert" style="display:none;">
+        🔐 Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.
+      </div>
+
+      <!-- Formulaire de connexion -->
+      <div id="loginFormWrap">
+        <!-- E-mail -->
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">E-Mail-Adresse</label>
+          <input
+            type="email"
+            id="loginEmail"
+            class="form-input"
+            placeholder="max@mustermann.de"
+            autocomplete="email"
+            autofocus
+          />
+        </div>
+
+        <!-- Mot de passe -->
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">
+            Passwort
+            <a href="forgot-password.html" style="float:right; font-size:0.78rem; color:var(--mint); font-weight:500; text-transform:none; letter-spacing:0;">Passwort vergessen?</a>
+          </label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="loginPassword"
+              class="form-input"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+            <button type="button" class="input-icon" id="togglePwd" aria-label="Passwort anzeigen">👁</button>
+          </div>
+        </div>
+
+        <!-- Se souvenir de moi -->
+        <div class="form-group">
+          <label class="checkbox-wrap">
+            <input type="checkbox" id="rememberMe"/>
+            <span class="checkbox-custom"></span>
+            <span class="checkbox-label">Angemeldet bleiben</span>
+          </label>
+        </div>
+
+        <!-- Bouton connexion -->
+        <button class="btn btn-primary btn-full btn-lg" id="loginBtn" onclick="handleLogin()">
+          Anmelden
+        </button>
+      </div>
+
+      <!-- Formulaire 2FA (caché par défaut) -->
+      <div id="twoFaFormWrap" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="twoFaCode">Authenticator-Code</label>
+          <input
+            type="text"
+            id="twoFaCode"
+            class="form-input"
+            placeholder="000000"
+            maxlength="6"
+            inputmode="numeric"
+            style="text-align:center; font-family:'Sora',sans-serif; font-size:1.4rem; letter-spacing:8px; font-weight:700;"
+          />
+          <div class="field-error" id="twoFaError"></div>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" id="twoFaBtn" onclick="handleTwoFa()">
+          Code bestätigen
+        </button>
+        <button class="btn btn-outline btn-full mt-8" onclick="cancelTwoFa()">
+          ← Zurück
+        </button>
+      </div>
+
+      <!-- Lien vers inscription -->
+      <div class="auth-nav-link">
+        Noch kein Konto?
+        <a href="register.html">Jetzt kostenlos registrieren →</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  /* ── Rediriger si déjà connecté ── */
+  Auth.requireGuest();
+
+  /* ── Variables globales de la page login ── */
+  let pendingUserId = null; /* ID utilisateur en attente de 2FA */
+
+  /* ── Toggle visibilité du mot de passe ── */
+  document.getElementById('togglePwd').addEventListener('click', function () {
+    const input = document.getElementById('loginPassword');
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    this.textContent = isHidden ? '🙈' : '👁';
+  });
+
+  /* ── Soumission du formulaire avec la touche Entrée ── */
+  document.getElementById('loginPassword').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+  document.getElementById('loginEmail').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('loginPassword').focus();
+  });
+
+  /* ── Gestion de la connexion principale ── */
+  async function handleLogin() {
+    const email    = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const btn      = document.getElementById('loginBtn');
+    const alert    = document.getElementById('loginAlert');
+
+    /* Masquer les anciennes alertes */
+    alert.classList.remove('show');
+
+    /* Validation côté client */
+    if (!email || !Validate.email(email)) {
+      UI.showAlert('loginAlert', 'Bitte geben Sie eine gültige E-Mail-Adresse ein.');
+      return;
+    }
+    if (!password || password.length < 6) {
+      UI.showAlert('loginAlert', 'Bitte geben Sie Ihr Passwort ein.');
+      return;
+    }
+
+    /* Mise en état de chargement */
+    UI.setLoading(btn, true);
+
+    /* Appel API de connexion */
+    const res = await Api.post('/auth/login', { email, password });
+
+    UI.setLoading(btn, false, 'Anmelden');
+
+    if (!res) {
+      UI.showAlert('loginAlert', 'Keine Verbindung zum Server. Bitte versuchen Sie es erneut.');
+      return;
+    }
+
+    if (res.ok && res.data.success) {
+      /* Vérifier si 2FA requis */
+      if (res.data.requiresTwoFactor) {
+        pendingUserId = res.data.userId;
+        showTwoFaForm();
+        return;
+      }
+
+      /* Connexion réussie : sauvegarder tokens et rediriger */
+      Auth.setTokens(res.data.accessToken, res.data.refreshToken);
+      if (res.data.user) Auth.setUser(res.data.user);
+      Toast.success('Willkommen zurück!', `Schön, Sie zu sehen, ${res.data.user?.firstName || ''}`);
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+    } else {
+      UI.showAlert('loginAlert', res.data.message || 'Anmeldung fehlgeschlagen. Überprüfen Sie Ihre Zugangsdaten.');
+    }
+  }
+
+  /* ── Afficher le formulaire 2FA ── */
+  function showTwoFaForm() {
+    document.getElementById('loginFormWrap').style.display = 'none';
+    document.getElementById('twoFaFormWrap').style.display = 'block';
+    document.getElementById('twoFaAlert').style.display = 'block';
+    document.getElementById('loginAlert').classList.remove('show');
+    document.getElementById('twoFaCode').focus();
+  }
+
+  /* ── Annuler la 2FA et revenir à la connexion ── */
+  function cancelTwoFa() {
+    pendingUserId = null;
+    document.getElementById('loginFormWrap').style.display = 'block';
+    document.getElementById('twoFaFormWrap').style.display = 'none';
+    document.getElementById('twoFaAlert').style.display = 'none';
+    document.getElementById('twoFaCode').value = '';
+  }
+
+  /* ── Validation du code 2FA ── */
+  async function handleTwoFa() {
+    const code = document.getElementById('twoFaCode').value.trim();
+    const btn  = document.getElementById('twoFaBtn');
+    const err  = document.getElementById('twoFaError');
+
+    err.classList.remove('show');
+
+    if (!code || code.length !== 6) {
+      err.textContent = 'Bitte geben Sie den 6-stelligen Code ein.';
+      err.classList.add('show');
+      return;
+    }
+
+    UI.setLoading(btn, true);
+
+    const res = await Api.post('/auth/verify-2fa', {
+      userId: pendingUserId,
+      token: code,
+    });
+
+    UI.setLoading(btn, false, 'Code bestätigen');
+
+    if (res?.ok && res.data.success) {
+      Auth.setTokens(res.data.accessToken, res.data.refreshToken);
+      if (res.data.user) Auth.setUser(res.data.user);
+      Toast.success('Erfolgreich angemeldet!');
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
+    } else {
+      err.textContent = res?.data?.message || 'Ungültiger Code. Bitte erneut versuchen.';
+      err.classList.add('show');
+      document.getElementById('twoFaCode').value = '';
+      document.getElementById('twoFaCode').focus();
+    }
+  }
+
+  /* ── Auto-submit quand 6 chiffres saisis ── */
+  document.getElementById('twoFaCode').addEventListener('input', function () {
+    if (this.value.length === 6) handleTwoFa();
+  });
+</script>
+</body>
+</html>

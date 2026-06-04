@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kontakt — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/nav.css"/>
+  <style>
+    body { padding-top: var(--nav-h); }
+    .page-hero { padding:70px 48px 60px; background:var(--surf); border-bottom:1px solid var(--border); text-align:center; }
+    .section-badge { display:inline-block; padding:5px 14px; background:rgba(255,184,0,.1); border:1px solid rgba(255,184,0,.2); border-radius:var(--r-full); font-size:.74rem; font-weight:700; color:var(--gold); letter-spacing:.06em; text-transform:uppercase; margin-bottom:14px; }
+    .page-hero-title { font-family:'Sora',sans-serif; font-size:2.6rem; font-weight:800; margin-bottom:14px; }
+    .page-hero-sub   { font-size:1rem; color:var(--text2); max-width:460px; margin:0 auto; line-height:1.7; }
+    /* Layout */
+    .contact-section { max-width:1000px; margin:0 auto; padding:70px 48px; display:grid; grid-template-columns:1fr 1.2fr; gap:60px; align-items:start; }
+    /* Info gauche */
+    .contact-info h2 { font-family:'Sora',sans-serif; font-size:1.6rem; font-weight:800; margin-bottom:14px; }
+    .contact-info p  { font-size:.875rem; color:var(--text2); line-height:1.75; margin-bottom:28px; }
+    .contact-cards   { display:flex; flex-direction:column; gap:14px; }
+    .c-card  { background:var(--card); border:1px solid var(--border); border-radius:var(--r-md); padding:18px 20px; display:flex; align-items:center; gap:16px; transition:var(--transition); text-decoration:none; }
+    .c-card:hover { border-color:rgba(0,214,143,.2); background:rgba(0,214,143,.03); }
+    .c-icon  { width:42px; height:42px; border-radius:var(--r-sm); display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+    .c-title { font-size:.84rem; font-weight:600; color:var(--text); margin-bottom:2px; }
+    .c-val   { font-size:.8rem; color:var(--mint); }
+    .c-note  { font-size:.74rem; color:var(--text3); margin-top:2px; }
+    /* Formulaire droite */
+    .contact-form-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r-xl); padding:32px; }
+    .contact-form-title { font-family:'Sora',sans-serif; font-size:1.2rem; font-weight:800; margin-bottom:24px; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    /* Succès */
+    .form-success { display:none; text-align:center; padding:30px 0; }
+    .form-success.show { display:block; }
+    footer { background:var(--surf); border-top:1px solid var(--border); padding:28px 48px; }
+    .footer-bottom { max-width:1100px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .footer-copy { font-size:.76rem; color:var(--text3); }
+    @media(max-width:900px) { .contact-section{grid-template-columns:1fr;gap:36px;} }
+    @media(max-width:640px) { .contact-section,.page-hero{padding-left:20px;padding-right:20px;} .page-hero-title{font-size:2rem;} .form-row{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body data-nav-solid="true">
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+
+<div class="page-hero">
+  <div class="section-badge">Kontakt</div>
+  <h1 class="page-hero-title">Wie können wir helfen?</h1>
+  <p class="page-hero-sub">Unser Support-Team ist für Sie da — schnell, freundlich und kompetent.</p>
+</div>
+
+<section class="contact-section">
+  <!-- Info -->
+  <div class="contact-info">
+    <h2>Kontaktieren Sie uns</h2>
+    <p>Haben Sie Fragen zu Ihrem Konto, zu unseren Funktionen oder brauchen Sie technische Hilfe? Wir helfen Ihnen gerne weiter.</p>
+    <div class="contact-cards">
+      <div class="c-card">
+        <div class="c-icon icon-bg-mint">📧</div>
+        <div>
+          <div class="c-title">E-Mail Support</div>
+          <div class="c-val">support@nordbank.de</div>
+          <div class="c-note">Antwort innerhalb von 24 Stunden</div>
+        </div>
+      </div>
+      <div class="c-card">
+        <div class="c-icon icon-bg-gold">📱</div>
+        <div>
+          <div class="c-title">Telefon-Support</div>
+          <div class="c-val">+49 30 1234 5678</div>
+          <div class="c-note">Mo – Fr, 9:00 – 18:00 Uhr</div>
+        </div>
+      </div>
+      <div class="c-card">
+        <div class="c-icon icon-bg-blue">💬</div>
+        <div>
+          <div class="c-title">Live-Chat</div>
+          <div class="c-val">Im Dashboard verfügbar</div>
+          <div class="c-note">Für eingeloggte Kunden</div>
+        </div>
+      </div>
+      <div class="c-card">
+        <div class="c-icon" style="background:rgba(139,92,246,.12);">📍</div>
+        <div>
+          <div class="c-title">Unternehmenssitz</div>
+          <div class="c-val">NordBank GmbH</div>
+          <div class="c-note">Unter den Linden 1 · 10117 Berlin</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Réponse temps -->
+    <div style="margin-top:28px;padding:18px;background:rgba(0,214,143,.05);border:1px solid rgba(0,214,143,.15);border-radius:var(--r-md);">
+      <div style="font-size:.8rem;font-weight:700;color:var(--mint);margin-bottom:6px;">⏱ Durchschnittliche Antwortzeiten</div>
+      <div style="font-size:.8rem;color:var(--text2);line-height:1.8;">
+        📧 E-Mail: &lt; 24 Stunden<br/>
+        📱 Telefon: Sofort (Öffnungszeiten)<br/>
+        💬 Chat: &lt; 5 Minuten
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="contact-form-card">
+    <div class="contact-form-title">✉️ Nachricht senden</div>
+    <div class="alert alert-success" id="formSuccess" style="display:none;">✅ Nachricht gesendet! Wir melden uns innerhalb von 24 Stunden.</div>
+    <div id="contactFormWrap">
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Vorname</label>
+          <input type="text" id="cfFirstName" class="form-input" placeholder="Max"/>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Nachname</label>
+          <input type="text" id="cfLastName"  class="form-input" placeholder="Mustermann"/>
+        </div>
+      </div>
+      <div style="margin-bottom:16px;"></div>
+      <div class="form-group">
+        <label class="form-label">E-Mail-Adresse</label>
+        <input type="email" id="cfEmail" class="form-input" placeholder="max@mustermann.de"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Betreff</label>
+        <select id="cfSubject" class="form-input form-select">
+          <option value="">Bitte wählen…</option>
+          <option>Frage zu meinem Konto</option>
+          <option>Technisches Problem</option>
+          <option>Kreditanfrage</option>
+          <option>KYC / Verifizierung</option>
+          <option>Sicherheitsvorfall</option>
+          <option>Konto kündigen</option>
+          <option>Sonstiges</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ihre Nachricht</label>
+        <textarea id="cfMessage" class="form-input form-textarea" placeholder="Schildern Sie uns Ihr Anliegen…" style="min-height:120px;"></textarea>
+      </div>
+      <div class="alert alert-danger" id="formError"></div>
+      <button class="btn btn-primary btn-full" id="cfSubmitBtn" onclick="submitContact()">
+        Nachricht senden →
+      </button>
+      <p style="font-size:.74rem;color:var(--text3);margin-top:12px;line-height:1.5;">Mit dem Absenden stimmen Sie unserer <a href="#" style="color:var(--text2);">Datenschutzerklärung</a> zu. Wir geben Ihre Daten nicht weiter.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 NordBank GmbH · <a href="about.html" style="color:var(--text3);">Über uns</a> · <a href="faq.html" style="color:var(--text3);">FAQ</a></p>
+    <span class="badge badge-success">🟢 Alle Systeme stabil</span>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script>
+  async function submitContact() {
+    const firstName = document.getElementById('cfFirstName').value.trim();
+    const email     = document.getElementById('cfEmail').value.trim();
+    const subject   = document.getElementById('cfSubject').value;
+    const message   = document.getElementById('cfMessage').value.trim();
+    const btn       = document.getElementById('cfSubmitBtn');
+    const errEl     = document.getElementById('formError');
+    errEl.classList.remove('show');
+
+    if (!firstName)         { UI.showAlert('formError','Bitte geben Sie Ihren Vornamen ein.'); return; }
+    if (!Validate.email(email)) { UI.showAlert('formError','Bitte geben Sie eine gültige E-Mail-Adresse ein.'); return; }
+    if (!subject)           { UI.showAlert('formError','Bitte wählen Sie einen Betreff.'); return; }
+    if (!message || message.length < 10) { UI.showAlert('formError','Bitte geben Sie eine Nachricht ein (mindestens 10 Zeichen).'); return; }
+
+    UI.setLoading(btn, true);
+    /* Simulation d'envoi (remplacer par un vrai endpoint backend) */
+    await new Promise(r => setTimeout(r, 1200));
+    UI.setLoading(btn, false, 'Nachricht senden →');
+
+    document.getElementById('contactFormWrap').style.display = 'none';
+    document.getElementById('formSuccess').style.display = 'block';
+    Toast.success('Nachricht gesendet!', 'Wir melden uns innerhalb von 24 Stunden.');
+  }
+</script>
+</body>
+</html>

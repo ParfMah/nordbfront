@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profil & Sicherheit — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title">Profil & Sicherheit</span>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:.84rem;color:var(--text2);">Guthaben: <span id="topbarBalanceVal" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--mint);">…</span></span>
+        <div class="user-avatar" id="topbarAvatar" style="cursor:pointer;">?</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Profil & Sicherheit</h1>
+          <p class="page-subtitle">Verwalten Sie Ihre persönlichen Daten und Sicherheitseinstellungen.</p>
+        </div>
+      </div>
+
+      <div class="grid-2-responsive">
+
+        <!-- ── Colonne gauche ── -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+          <!-- Informations personnelles -->
+          <div class="card">
+            <h3 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px;">👤 Persönliche Daten</h3>
+            <div class="alert alert-success" id="profileSuccess"></div>
+            <div class="alert alert-danger"  id="profileAlert"></div>
+            <div class="form-group">
+              <label class="form-label" for="pfFirstName">Vorname</label>
+              <input type="text" id="pfFirstName" class="form-input" placeholder="Max"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pfLastName">Nachname</label>
+              <input type="text" id="pfLastName" class="form-input" placeholder="Mustermann"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pfEmail">E-Mail-Adresse</label>
+              <input type="email" id="pfEmail" class="form-input" disabled style="opacity:.5;cursor:not-allowed;"/>
+              <div style="font-size:0.74rem;color:var(--text3);margin-top:4px;">Die E-Mail-Adresse kann nicht geändert werden.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pfPhone">Telefonnummer <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+              <input type="tel" id="pfPhone" class="form-input" placeholder="+49 170 1234567"/>
+            </div>
+            <button class="btn btn-primary btn-full" id="saveProfileBtn" onclick="saveProfile()">Änderungen speichern</button>
+          </div>
+
+          <!-- Infos de compte -->
+          <div class="card">
+            <h3 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px;">🏦 Kontoinformationen</h3>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="summary-row"><span class="summary-key">IBAN</span><span class="summary-val" id="pfIBAN" style="letter-spacing:1.5px;font-family:'Sora',sans-serif;">…</span></div>
+              <div class="summary-row"><span class="summary-key">Kontonummer</span><span class="summary-val" id="pfAccountNr">…</span></div>
+              <div class="summary-row"><span class="summary-key">Kontotyp</span><span class="summary-val">Privatkonto (EUR)</span></div>
+              <div class="summary-row"><span class="summary-key">Konto eröffnet</span><span class="summary-val" id="pfCreatedAt">…</span></div>
+              <div class="summary-row"><span class="summary-key">Letzte Anmeldung</span><span class="summary-val" id="pfLastLogin">…</span></div>
+            </div>
+            <button class="btn btn-outline btn-sm" style="margin-top:14px;" onclick="copyIBAN()">📋 IBAN kopieren</button>
+          </div>
+        </div>
+
+        <!-- ── Colonne droite ── -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+
+          <!-- Changement de mot de passe -->
+          <div class="card">
+            <h3 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px;">🔑 Passwort ändern</h3>
+            <div class="alert alert-success" id="pwdSuccess"></div>
+            <div class="alert alert-danger"  id="pwdAlert"></div>
+            <div class="form-group">
+              <label class="form-label" for="curPwd">Aktuelles Passwort</label>
+              <div class="input-wrap">
+                <input type="password" id="curPwd" class="form-input" placeholder="••••••••"/>
+                <button type="button" class="input-icon" onclick="togglePwd('curPwd',this)">👁</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="newPwd">Neues Passwort</label>
+              <div class="input-wrap">
+                <input type="password" id="newPwd" class="form-input" placeholder="Mindestens 8 Zeichen"/>
+                <button type="button" class="input-icon" onclick="togglePwd('newPwd',this)">👁</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirmPwd">Passwort bestätigen</label>
+              <div class="input-wrap">
+                <input type="password" id="confirmPwd" class="form-input" placeholder="Passwort wiederholen"/>
+                <button type="button" class="input-icon" onclick="togglePwd('confirmPwd',this)">👁</button>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-full" id="savePwdBtn" onclick="changePassword()">Passwort ändern</button>
+          </div>
+
+          <!-- 2FA -->
+          <div class="card" id="twoFaCard">
+            <h3 style="font-family:'Sora',sans-serif;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;">🛡️ Zwei-Faktor-Authentifizierung</h3>
+            <p style="font-size:0.82rem;color:var(--text2);margin-bottom:18px;line-height:1.6;">Schützen Sie Ihr Konto mit einem zusätzlichen Einmalpasswort (TOTP).</p>
+
+            <div id="twoFaStatus" style="margin-bottom:16px;"></div>
+
+            <!-- État : 2FA désactivée -->
+            <div id="twoFaDisabled">
+              <button class="btn btn-success btn-full" onclick="setup2FA()">🛡️ 2FA aktivieren</button>
+            </div>
+
+            <!-- État : QR Code (activation en cours) -->
+            <div id="twoFaSetup" style="display:none;">
+              <div style="text-align:center;margin-bottom:16px;">
+                <img id="qrCodeImg" src="" alt="QR Code" style="width:160px;height:160px;border:4px solid var(--card);border-radius:var(--r-md);"/>
+              </div>
+              <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-md);padding:12px;margin-bottom:16px;">
+                <div style="font-size:0.72rem;color:var(--text2);margin-bottom:6px;">Oder manuell eingeben:</div>
+                <div id="twoFaSecretDisplay" style="font-family:monospace;font-size:0.85rem;font-weight:700;color:var(--mint);letter-spacing:2px;word-break:break-all;"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="twoFaConfirmCode">Code aus der App eingeben</label>
+                <input type="text" id="twoFaConfirmCode" class="form-input" placeholder="000000" maxlength="6"
+                  style="text-align:center;font-family:'Sora',sans-serif;font-size:1.3rem;font-weight:700;letter-spacing:6px;"/>
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button class="btn btn-outline btn-full" onclick="cancel2FASetup()">Abbrechen</button>
+                <button class="btn btn-primary btn-full" id="confirm2FABtn" onclick="confirm2FA()">Bestätigen</button>
+              </div>
+            </div>
+
+            <!-- État : 2FA activée -->
+            <div id="twoFaEnabled" style="display:none;">
+              <div class="form-group">
+                <label class="form-label" for="disable2FACode">Code zur Deaktivierung</label>
+                <input type="text" id="disable2FACode" class="form-input" placeholder="000000" maxlength="6"
+                  style="text-align:center;font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:4px;"/>
+              </div>
+              <button class="btn btn-danger btn-full" id="disable2FABtn" onclick="disable2FA()">🔓 2FA deaktivieren</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    renderSidebar('profile');
+    await loadUserData();
+    fillProfileForm();
+    load2FAStatus();
+  });
+
+  /* ── Pré-remplir le formulaire de profil ── */
+  function fillProfileForm() {
+    if (!currentUser) return;
+    document.getElementById('pfFirstName').value = currentUser.firstName || '';
+    document.getElementById('pfLastName').value  = currentUser.lastName  || '';
+    document.getElementById('pfEmail').value     = currentUser.email     || '';
+    document.getElementById('pfPhone').value     = currentUser.phone     || '';
+    document.getElementById('pfLastLogin').textContent = currentUser.lastLogin ? Format.datetime(currentUser.lastLogin) : '—';
+    document.getElementById('pfCreatedAt').textContent = Format.date(currentUser.createdAt);
+    if (currentAccount) {
+      document.getElementById('pfIBAN').textContent      = Format.iban(currentAccount.iban);
+      document.getElementById('pfAccountNr').textContent = currentAccount.accountNumber || '—';
+    }
+  }
+
+  /* ── Sauvegarde du profil ── */
+  async function saveProfile() {
+    const btn = document.getElementById('saveProfileBtn');
+    UI.setLoading(btn, true);
+    const res = await Api.put('/auth/profile', {
+      firstName: document.getElementById('pfFirstName').value.trim(),
+      lastName:  document.getElementById('pfLastName').value.trim(),
+      phone:     document.getElementById('pfPhone').value.trim() || null,
+    });
+    UI.setLoading(btn, false, 'Änderungen speichern');
+    if (res?.ok && res.data.success) {
+      UI.showAlert('profileSuccess', '✅ Profil erfolgreich aktualisiert.', 'success');
+      await loadUserData();
+    } else {
+      UI.showAlert('profileAlert', res?.data?.message || 'Fehler beim Speichern.');
+    }
+  }
+
+  /* ── Changement de mot de passe ── */
+  async function changePassword() {
+    const btn = document.getElementById('savePwdBtn');
+    UI.setLoading(btn, true);
+    const res = await Api.put('/auth/change-password', {
+      currentPassword:    document.getElementById('curPwd').value,
+      newPassword:        document.getElementById('newPwd').value,
+      confirmNewPassword: document.getElementById('confirmPwd').value,
+    });
+    UI.setLoading(btn, false, 'Passwort ändern');
+    if (res?.ok && res.data.success) {
+      UI.showAlert('pwdSuccess', '✅ Passwort erfolgreich geändert.', 'success');
+      ['curPwd','newPwd','confirmPwd'].forEach(id => document.getElementById(id).value = '');
+    } else {
+      UI.showAlert('pwdAlert', res?.data?.message || 'Fehler beim Ändern des Passworts.');
+    }
+  }
+
+  /* ── Toggle visibilité mot de passe ── */
+  function togglePwd(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const hidden = input.type === 'password';
+    input.type = hidden ? 'text' : 'password';
+    btn.textContent = hidden ? '🙈' : '👁';
+  }
+
+  /* ── Statut 2FA ── */
+  async function load2FAStatus() {
+    const res = await Api.get('/2fa/status');
+    if (!res?.ok) return;
+    const { twoFactorEnabled } = res.data;
+    const statusEl = document.getElementById('twoFaStatus');
+    if (twoFactorEnabled) {
+      statusEl.innerHTML = '<span class="badge badge-success">🛡️ Aktiv — Ihr Konto ist geschützt</span>';
+      document.getElementById('twoFaDisabled').style.display = 'none';
+      document.getElementById('twoFaEnabled').style.display  = 'block';
+    } else {
+      statusEl.innerHTML = '<span class="badge badge-warning">⚠️ Nicht aktiviert</span>';
+      document.getElementById('twoFaDisabled').style.display = 'block';
+      document.getElementById('twoFaEnabled').style.display  = 'none';
+    }
+  }
+
+  /* ── Configurer la 2FA ── */
+  async function setup2FA() {
+    const res = await Api.post('/2fa/setup', {});
+    if (res?.ok && res.data.success) {
+      document.getElementById('qrCodeImg').src        = res.data.qrCode;
+      document.getElementById('twoFaSecretDisplay').textContent = res.data.secret;
+      document.getElementById('twoFaDisabled').style.display = 'none';
+      document.getElementById('twoFaSetup').style.display    = 'block';
+    } else {
+      Toast.error('Fehler beim Einrichten der 2FA.');
+    }
+  }
+
+  function cancel2FASetup() {
+    document.getElementById('twoFaSetup').style.display    = 'none';
+    document.getElementById('twoFaDisabled').style.display = 'block';
+    document.getElementById('twoFaConfirmCode').value = '';
+  }
+
+  /* ── Confirmer l'activation de la 2FA ── */
+  async function confirm2FA() {
+    const code = document.getElementById('twoFaConfirmCode').value.trim();
+    const btn  = document.getElementById('confirm2FABtn');
+    if (!code || code.length !== 6) { Toast.error('Bitte geben Sie den 6-stelligen Code ein.'); return; }
+    UI.setLoading(btn, true);
+    const res = await Api.post('/2fa/enable', { token: code });
+    UI.setLoading(btn, false, 'Bestätigen');
+    if (res?.ok && res.data.success) {
+      Toast.success('2FA aktiviert!', 'Ihr Konto ist jetzt optimal geschützt.');
+      document.getElementById('twoFaSetup').style.display = 'none';
+      load2FAStatus();
+    } else {
+      Toast.error('Ungültiger Code.', 'Bitte erneut versuchen.');
+    }
+  }
+
+  /* ── Désactiver la 2FA ── */
+  async function disable2FA() {
+    const code = document.getElementById('disable2FACode').value.trim();
+    const btn  = document.getElementById('disable2FABtn');
+    if (!code) { Toast.error('Bitte geben Sie Ihren Authenticator-Code ein.'); return; }
+    UI.setLoading(btn, true);
+    const res = await Api.post('/2fa/disable', { token: code });
+    UI.setLoading(btn, false, '🔓 2FA deaktivieren');
+    if (res?.ok && res.data.success) {
+      Toast.warning('2FA deaktiviert.', 'Ihr Konto ist weniger geschützt.');
+      document.getElementById('disable2FACode').value = '';
+      load2FAStatus();
+    } else {
+      Toast.error('Ungültiger Code.');
+    }
+  }
+
+  /* ── Copier l'IBAN ── */
+  function copyIBAN() {
+    const iban = currentAccount?.iban || '';
+    navigator.clipboard.writeText(iban).then(() => Toast.success('IBAN kopiert!', iban));
+  }
+</script>
+</body>
+</html>

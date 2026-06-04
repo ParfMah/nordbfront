@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Einzahlung — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <!-- Stripe.js -->
+  <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title">Einzahlung</span>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:.84rem;color:var(--text2);">Guthaben: <span id="topbarBalanceVal" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--mint);">…</span></span>
+        <div class="user-avatar" id="topbarAvatar" onclick="window.location.href='profile.html'" style="cursor:pointer;">?</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Konto aufladen</h1>
+          <p class="page-subtitle">Laden Sie Ihr NordBank-Konto sofort mit Kreditkarte auf.</p>
+        </div>
+      </div>
+
+      <!-- Message de succès après retour Stripe -->
+      <div class="alert alert-success" id="successAlert" style="display:none;font-size:0.95rem;">
+        🎉 <strong>Einzahlung erfolgreich!</strong> Ihr Konto wurde aufgeladen. Das Guthaben erscheint in wenigen Sekunden.
+      </div>
+      <div class="alert alert-danger" id="cancelAlert" style="display:none;">
+        Einzahlung abgebrochen. Sie können es jederzeit erneut versuchen.
+      </div>
+
+      <div class="grid-side-panel">
+
+        <!-- Formulaire de dépôt -->
+        <div class="card">
+          <h3 style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;margin-bottom:20px;">
+            💳 Betrag auswählen
+          </h3>
+
+          <div class="alert alert-danger" id="depositAlert"></div>
+
+          <!-- Montants prédéfinis -->
+          <div class="deposit-amounts" id="presetGrid">
+            <button class="amount-preset" onclick="selectPreset(this, 50)">50 €</button>
+            <button class="amount-preset" onclick="selectPreset(this, 100)">100 €</button>
+            <button class="amount-preset" onclick="selectPreset(this, 250)">250 €</button>
+            <button class="amount-preset" onclick="selectPreset(this, 500)">500 €</button>
+            <button class="amount-preset" onclick="selectPreset(this, 1000)">1.000 €</button>
+            <button class="amount-preset" onclick="selectPreset(this, 2000)">2.000 €</button>
+          </div>
+
+          <!-- Montant personnalisé -->
+          <div class="form-group" style="margin-top:16px;">
+            <label class="form-label" for="customAmount">Oder eigenen Betrag eingeben</label>
+            <div class="input-wrap">
+              <input type="number" id="customAmount" class="form-input" placeholder="Betrag in EUR"
+                min="1" max="10000" step="1" oninput="onCustomAmount()" style="padding-right:50px;"/>
+              <span class="input-icon" style="cursor:default;color:var(--text2);font-size:0.85rem;">EUR</span>
+            </div>
+          </div>
+
+          <!-- Info sélection -->
+          <div style="padding:14px;background:rgba(0,214,143,0.05);border:1px solid rgba(0,214,143,0.12);border-radius:var(--r-md);margin-bottom:20px;">
+            <div style="font-size:0.84rem;color:var(--text2);">
+              Ausgewählter Betrag:
+              <strong id="selectedAmountDisplay" style="color:var(--mint);font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:800;margin-left:6px;">—</strong>
+            </div>
+          </div>
+
+          <button class="btn btn-gold btn-full btn-lg" id="checkoutBtn" onclick="startCheckout()" disabled>
+            🔒 Sicher bezahlen mit Stripe →
+          </button>
+
+          <!-- Logos de paiement -->
+          <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;opacity:0.5;filter:grayscale(1);">
+            <span style="font-size:1.4rem;">💳</span>
+            <span style="font-size:0.72rem;color:var(--text3);">Visa · Mastercard · American Express · SEPA</span>
+          </div>
+        </div>
+
+        <!-- Panneau droit -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+
+          <!-- Solde actuel -->
+          <div class="card" style="padding:22px;border-color:rgba(0,214,143,0.15);background:rgba(0,214,143,0.03);">
+            <div style="font-size:0.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Aktuelles Guthaben</div>
+            <div id="currentBalanceDisplay" style="font-family:'Sora',sans-serif;font-size:2rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">…</div>
+            <div style="font-size:0.78rem;color:var(--text2);margin-top:8px;">Nach der Einzahlung wird Ihr Guthaben sofort aktualisiert.</div>
+          </div>
+
+          <!-- Sécurité -->
+          <div class="card" style="padding:20px;">
+            <div style="font-family:'Sora',sans-serif;font-size:0.9rem;font-weight:700;margin-bottom:14px;">🔒 Sicherheit</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;gap:10px;font-size:0.82rem;color:var(--text2);">
+                <span style="color:var(--mint);">✓</span> SSL-Verschlüsselung (TLS 1.3)
+              </div>
+              <div style="display:flex;gap:10px;font-size:0.82rem;color:var(--text2);">
+                <span style="color:var(--mint);">✓</span> PCI DSS Level 1 (Stripe)
+              </div>
+              <div style="display:flex;gap:10px;font-size:0.82rem;color:var(--text2);">
+                <span style="color:var(--mint);">✓</span> 3D Secure Authentifizierung
+              </div>
+              <div style="display:flex;gap:10px;font-size:0.82rem;color:var(--text2);">
+                <span style="color:var(--mint);">✓</span> Kartendaten nie gespeichert
+              </div>
+            </div>
+          </div>
+
+          <!-- Limites -->
+          <div class="card" style="padding:20px;">
+            <div style="font-family:'Sora',sans-serif;font-size:0.9rem;font-weight:700;margin-bottom:12px;">📋 Limits</div>
+            <div style="font-size:0.82rem;color:var(--text2);line-height:1.7;">
+              Min. Einzahlung: <strong style="color:var(--text);">1,00 €</strong><br/>
+              Max. pro Transaktion: <strong style="color:var(--text);">10.000,00 €</strong><br/>
+              Bearbeitungszeit: <strong style="color:var(--mint);">Sofort</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  let selectedAmount = 0;
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    renderSidebar('deposit');
+    await loadUserData();
+
+    /* Vérifier le retour Stripe (succès ou annulation) */
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('success') === 'true') {
+      document.getElementById('successAlert').style.display = 'block';
+      window.history.replaceState({}, '', 'deposit.html');
+      /* Recharger les données après le succès */
+      setTimeout(() => loadUserData(), 2000);
+    } else if (urlParams.get('cancelled') === 'true') {
+      document.getElementById('cancelAlert').style.display = 'block';
+      window.history.replaceState({}, '', 'deposit.html');
+    }
+
+    /* Mettre à jour l'affichage du solde */
+    if (currentAccount) {
+      document.getElementById('currentBalanceDisplay').textContent = Format.currency(currentAccount.balance);
+    }
+  });
+
+  /* ── Sélection d'un montant prédéfini ── */
+  function selectPreset(btn, amount) {
+    document.querySelectorAll('.amount-preset').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById('customAmount').value = '';
+    setAmount(amount);
+  }
+
+  /* ── Saisie d'un montant personnalisé ── */
+  function onCustomAmount() {
+    const val = parseFloat(document.getElementById('customAmount').value) || 0;
+    document.querySelectorAll('.amount-preset').forEach(b => b.classList.remove('selected'));
+    setAmount(val);
+  }
+
+  /* ── Définir le montant sélectionné ── */
+  function setAmount(amount) {
+    selectedAmount = amount;
+    const display = document.getElementById('selectedAmountDisplay');
+    const btn     = document.getElementById('checkoutBtn');
+
+    display.textContent = amount > 0 ? Format.currency(amount) : '—';
+    btn.disabled = amount < 1 || amount > 10000;
+    document.getElementById('depositAlert').classList.remove('show');
+  }
+
+  /* ── Démarrer le checkout Stripe ── */
+  async function startCheckout() {
+    if (selectedAmount < 1) {
+      UI.showAlert('depositAlert', 'Mindesteinzahlung: 1,00 €');
+      return;
+    }
+    if (selectedAmount > 10000) {
+      UI.showAlert('depositAlert', 'Maximale Einzahlung pro Transaktion: 10.000,00 €');
+      return;
+    }
+
+    const btn = document.getElementById('checkoutBtn');
+    UI.setLoading(btn, true);
+
+    /* Créer la session Stripe via l'API */
+    const res = await Api.post('/deposits/create-checkout', {
+      amount:     selectedAmount,
+      successUrl: `${window.location.origin}/deposit.html?success=true`,
+      cancelUrl:  `${window.location.origin}/deposit.html?cancelled=true`,
+    });
+
+    UI.setLoading(btn, false, '🔒 Sicher bezahlen mit Stripe →');
+
+    if (!res?.ok || !res.data.sessionId) {
+      UI.showAlert('depositAlert', res?.data?.message || 'Fehler beim Erstellen der Zahlungssitzung.');
+      return;
+    }
+
+    /* Rediriger vers Stripe Checkout */
+    const stripe = Stripe(CONFIG.STRIPE_PK);
+    const { error } = await stripe.redirectToCheckout({ sessionId: res.data.sessionId });
+
+    if (error) {
+      UI.showAlert('depositAlert', error.message || 'Fehler bei der Weiterleitung zu Stripe.');
+    }
+  }
+</script>
+</body>
+</html>

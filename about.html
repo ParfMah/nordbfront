@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Über uns — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/nav.css"/>
+  <style>
+    body { padding-top: var(--nav-h); }
+    .page-hero { padding:70px 48px 60px; background:var(--surf); border-bottom:1px solid var(--border); text-align:center; position:relative; overflow:hidden; }
+    .page-hero::before { content:''; position:absolute; inset:0; background-image:radial-gradient(circle,rgba(0,214,143,.06) 1px,transparent 1px); background-size:32px 32px; opacity:.7; }
+    .page-hero-inner { position:relative; z-index:1; }
+    .section-badge { display:inline-block; padding:5px 14px; background:rgba(255,184,0,.1); border:1px solid rgba(255,184,0,.2); border-radius:var(--r-full); font-size:.74rem; font-weight:700; color:var(--gold); letter-spacing:.06em; text-transform:uppercase; margin-bottom:14px; }
+    .page-hero-title { font-family:'Sora',sans-serif; font-size:2.6rem; font-weight:800; margin-bottom:14px; }
+    .page-hero-sub   { font-size:1rem; color:var(--text2); max-width:520px; margin:0 auto; line-height:1.75; }
+    /* Mission */
+    .mission-section { max-width:1000px; margin:0 auto; padding:70px 48px; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+    .mission-text h2 { font-family:'Sora',sans-serif; font-size:2rem; font-weight:800; margin-bottom:18px; }
+    .mission-text p  { font-size:.9rem; color:var(--text2); line-height:1.8; margin-bottom:14px; }
+    .mission-stats { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .m-stat { background:var(--card); border:1px solid var(--border); border-radius:var(--r-lg); padding:24px; text-align:center; transition:var(--transition); }
+    .m-stat:hover { border-color:rgba(0,214,143,.2); }
+    .m-stat-val { font-family:'Sora',sans-serif; font-size:1.8rem; font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:5px; }
+    .m-stat-lbl { font-size:.78rem; color:var(--text2); }
+    /* Valeurs */
+    .values-section { background:var(--surf); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:70px 48px; }
+    .values-inner   { max-width:1000px; margin:0 auto; }
+    .values-grid    { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:42px; }
+    .v-card { background:var(--card); border:1px solid var(--border); border-radius:var(--r-lg); padding:28px; transition:var(--transition); }
+    .v-card:hover { border-color:rgba(0,214,143,.2); }
+    .v-icon  { font-size:2rem; margin-bottom:14px; }
+    .v-title { font-family:'Sora',sans-serif; font-size:1rem; font-weight:700; margin-bottom:8px; }
+    .v-text  { font-size:.85rem; color:var(--text2); line-height:1.7; }
+    /* Timeline */
+    .timeline-section { max-width:700px; margin:0 auto; padding:70px 48px; }
+    .tl-title { font-family:'Sora',sans-serif; font-size:1.8rem; font-weight:800; text-align:center; margin-bottom:42px; }
+    .tl-item  { display:flex; gap:22px; margin-bottom:28px; position:relative; }
+    .tl-item:not(:last-child)::after { content:''; position:absolute; left:19px; top:40px; bottom:-28px; width:2px; background:var(--border); }
+    .tl-dot   { width:40px; height:40px; border-radius:50%; background:rgba(0,214,143,.1); border:2px solid var(--mint); display:flex; align-items:center; justify-content:center; font-size:.9rem; flex-shrink:0; z-index:1; }
+    .tl-year  { font-family:'Sora',sans-serif; font-size:.75rem; font-weight:700; color:var(--mint); margin-bottom:4px; }
+    .tl-text  { font-size:.875rem; font-weight:600; color:var(--text); margin-bottom:4px; }
+    .tl-desc  { font-size:.8rem; color:var(--text2); line-height:1.6; }
+    /* CTA */
+    .cta-bar  { background:var(--surf); border-top:1px solid var(--border); padding:60px 48px; text-align:center; }
+    .cta-bar-inner { max-width:500px; margin:0 auto; }
+    footer { background:var(--surf); border-top:1px solid var(--border); padding:28px 48px; }
+    .footer-bottom { max-width:1100px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .footer-copy { font-size:.76rem; color:var(--text3); }
+    @media(max-width:900px) { .mission-section{grid-template-columns:1fr;gap:36px;} .values-grid{grid-template-columns:1fr 1fr;} }
+    @media(max-width:640px) { .page-hero,.mission-section,.values-section,.timeline-section,.cta-bar{padding-left:20px;padding-right:20px;} .page-hero-title{font-size:2rem;} .values-grid{grid-template-columns:1fr;} .mission-stats{grid-template-columns:1fr 1fr;} }
+  </style>
+</head>
+<body data-nav-solid="true">
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="section-badge">Über uns</div>
+    <h1 class="page-hero-title">Banking neu gedacht</h1>
+    <p class="page-hero-sub">NordBank wurde 2024 gegründet, um Banking einfacher, transparenter und zugänglicher zu machen — für jeden, überall, jederzeit.</p>
+  </div>
+</div>
+
+<section class="mission-section">
+  <div class="mission-text">
+    <h2>Unsere Mission</h2>
+    <p>Wir glauben, dass modernes Banking nicht kompliziert sein muss. Während traditionelle Banken mit Papierkram und langen Wartezeiten kämpfen, bietet NordBank eine vollständig digitale Alternative — schnell, sicher und fair.</p>
+    <p>Von der Kontoeröffnung mit KYC-Verifizierung bis zur Sofortüberweisung — alles läuft bei uns in Minuten statt Tagen. Keine Warteschlangen, kein Papierkram, keine versteckten Gebühren.</p>
+    <a href="register.html" class="btn btn-primary">Jetzt Konto eröffnen →</a>
+  </div>
+  <div class="mission-stats">
+    <div class="m-stat"><div class="m-stat-val">12.000+</div><div class="m-stat-lbl">Zufriedene Kunden</div></div>
+    <div class="m-stat"><div class="m-stat-val">€ 0</div><div class="m-stat-lbl">Kontogebühr</div></div>
+    <div class="m-stat"><div class="m-stat-val">99,9%</div><div class="m-stat-lbl">Systemverfügbarkeit</div></div>
+    <div class="m-stat"><div class="m-stat-val">3 Min.</div><div class="m-stat-lbl">Kontoeröffnung</div></div>
+  </div>
+</section>
+
+<section class="values-section">
+  <div class="values-inner">
+    <h2 style="font-family:'Sora',sans-serif;font-size:2rem;font-weight:800;text-align:center;margin-bottom:8px;">Unsere Werte</h2>
+    <p style="text-align:center;color:var(--text2);font-size:.9rem;max-width:460px;margin:0 auto;">Drei Prinzipien leiten alles, was wir tun.</p>
+    <div class="values-grid">
+      <div class="v-card"><div class="v-icon">🔒</div><div class="v-title">Sicherheit zuerst</div><p class="v-text">AES-256, 2FA, KYC-Pflicht, IP-Überwachung — Ihr Konto ist mit den gleichen Standards geschützt wie bei Großbanken.</p></div>
+      <div class="v-card"><div class="v-icon">💎</div><div class="v-title">Transparenz</div><p class="v-text">Keine versteckten Gebühren. Was Sie sehen, ist was Sie zahlen — oder eben auch nicht, beim kostenlosen Basis-Konto.</p></div>
+      <div class="v-card"><div class="v-icon">⚡</div><div class="v-title">Geschwindigkeit</div><p class="v-text">Sofortüberweisungen, sofortige Kreditentscheidungen, sofortige Einzahlungen — NordBank wartet nicht.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="timeline-section">
+  <h2 class="tl-title">Unsere Geschichte</h2>
+  <div class="tl-item"><div class="tl-dot">💡</div><div><div class="tl-year">2023 Q1</div><div class="tl-text">Idee & Konzept</div><div class="tl-desc">Die Idee entsteht: ein vollständig digitales Bankkonto, das jedem zugänglich ist.</div></div></div>
+  <div class="tl-item"><div class="tl-dot">🛠️</div><div><div class="tl-year">2023 Q3</div><div class="tl-text">Entwicklungsstart</div><div class="tl-desc">Das NordBank-Team beginnt mit der Entwicklung der Plattform — Sicherheit und Einfachheit als Grundprinzipien.</div></div></div>
+  <div class="tl-item"><div class="tl-dot">🚀</div><div><div class="tl-year">2024 Q1</div><div class="tl-text">Launch der Beta</div><div class="tl-desc">NordBank geht mit den ersten 500 Beta-Nutzern in Deutschland live. Feedback fließt sofort in die Entwicklung ein.</div></div></div>
+  <div class="tl-item"><div class="tl-dot">🌍</div><div><div class="tl-year">2024 Q2</div><div class="tl-text">Öffentlicher Launch</div><div class="tl-desc">NordBank öffnet für alle. Innerhalb von 3 Monaten: 12.000+ Nutzer und wachsend.</div></div></div>
+  <div class="tl-item" style="margin-bottom:0;"><div class="tl-dot">🎯</div><div><div class="tl-year">2025+</div><div class="tl-text">Nächste Schritte</div><div class="tl-desc">Multi-IBAN, Business-Konten, Kreditkarte und Expansion in die Schweiz und Österreich geplant.</div></div></div>
+</section>
+
+<section class="cta-bar">
+  <div class="cta-bar-inner">
+    <h2 style="font-family:'Sora',sans-serif;font-size:2rem;font-weight:800;margin-bottom:12px;">Werden Sie Teil von NordBank</h2>
+    <p style="font-size:.9rem;color:var(--text2);line-height:1.7;margin-bottom:26px;">Eröffnen Sie Ihr kostenloses Konto und erleben Sie Banking, wie es sein sollte.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <a href="register.html" class="btn btn-primary btn-lg">Jetzt starten →</a>
+      <a href="contact.html"  class="btn btn-outline btn-lg">Kontakt aufnehmen</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 NordBank GmbH · <a href="features.html" style="color:var(--text3);">Funktionen</a> · <a href="pricing.html" style="color:var(--text3);">Konten</a> · <a href="contact.html" style="color:var(--text3);">Kontakt</a></p>
+    <span class="badge badge-success">🟢 Alle Systeme stabil</span>
+  </div>
+</footer>
+</body>
+</html>

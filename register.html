@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Konto eröffnen — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/auth.css"/>
+  <link rel="stylesheet" href="css/nav.css"/>
+  <style>
+    /* ── Stepper ── */
+    .stepper{display:flex;align-items:center;margin-bottom:32px;position:relative;}
+    .stepper::before{content:'';position:absolute;top:18px;left:0;right:0;height:2px;background:var(--border);z-index:0;}
+    .step{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;z-index:1;}
+    .step-circle{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;color:var(--text2);transition:var(--transition);}
+    .step.active .step-circle{border-color:var(--mint);color:var(--mint);background:rgba(0,214,143,.1);}
+    .step.done .step-circle{border-color:var(--mint);background:var(--mint);color:#fff;}
+    .step-lbl{font-size:.68rem;color:var(--text2);text-align:center;line-height:1.3;}
+    .step.active .step-lbl{color:var(--mint);}
+    /* ── OTP input ── */
+    .otp-input{text-align:center;font-family:'Sora',sans-serif;font-size:1.5rem;font-weight:700;letter-spacing:10px;width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-md);padding:16px;color:var(--text);outline:none;transition:var(--transition);}
+    .otp-input:focus{border-color:rgba(0,214,143,.45);box-shadow:0 0 0 3px rgba(0,214,143,.08);}
+    /* ── KYC upload ── */
+    .upload-zone{border:2px dashed var(--border);border-radius:var(--r-md);padding:28px;text-align:center;cursor:pointer;transition:var(--transition);background:var(--bg2);}
+    .upload-zone:hover,.upload-zone.dragover{border-color:rgba(0,214,143,.4);background:rgba(0,214,143,.04);}
+    .upload-zone.has-file{border-color:rgba(0,214,143,.4);background:rgba(0,214,143,.05);}
+    .upload-icon{font-size:2rem;margin-bottom:8px;}
+    .upload-lbl{font-size:.84rem;color:var(--text2);margin-bottom:4px;}
+    .upload-hint{font-size:.73rem;color:var(--text3);}
+    .upload-preview{max-width:100%;max-height:120px;border-radius:var(--r-sm);margin-top:10px;display:none;}
+    .doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
+    @media(max-width:480px){.doc-grid{grid-template-columns:1fr;}}
+    /* ── Étape succès ── */
+    .success-wrap{text-align:center;padding:20px 0;}
+  </style>
+  <style>body{padding-top:var(--nav-h);} .auth-page{padding-top:0;}</style>
+</head>
+<body data-nav-solid="true">
+<div class="auth-page">
+  <!-- Panneau gauche -->
+  <div class="auth-visual">
+    <div class="auth-halo-bottom"></div>
+    <a href="index.html" class="auth-logo">
+      <div class="auth-logo-icon">N</div>
+      <span class="auth-logo-text">NordBank</span>
+    </a>
+    <div class="auth-visual-content">
+      <h2 class="auth-visual-headline">Sicher.<br/><span class="text-grad">Verifiziert. Ihr.</span></h2>
+      <p class="auth-visual-sub">NordBank nutzt ein bankgerechtes Identifikationsverfahren — genau wie traditionelle Banken, nur komplett digital.</p>
+      <div class="auth-features">
+        <div class="auth-feature-item"><div class="feature-icon-wrap icon-wrap-mint">📧</div>
+          <div><div class="feature-text-title">E-Mail-Bestätigung</div><div class="feature-text-sub">6-stelliger OTP-Code</div></div></div>
+        <div class="auth-feature-item"><div class="feature-icon-wrap icon-wrap-gold">📱</div>
+          <div><div class="feature-text-title">SMS-Verifizierung</div><div class="feature-text-sub">6-stelliger Code per SMS</div></div></div>
+        <div class="auth-feature-item"><div class="feature-icon-wrap icon-wrap-blue">🛂</div>
+          <div><div class="feature-text-title">Identitätsprüfung (KYC)</div><div class="feature-text-sub">Ausweisdokument + Selfie</div></div></div>
+      </div>
+    </div>
+    <div class="auth-trust">
+      <div class="trust-item"><span class="trust-value">KYC</span><span class="trust-label">Verifiziert</span></div>
+      <div class="trust-item"><span class="trust-value">OTP</span><span class="trust-label">2-Faktor</span></div>
+      <div class="trust-item"><span class="trust-value">SSL</span><span class="trust-label">Verschlüsselt</span></div>
+    </div>
+  </div>
+
+  <!-- Panneau droit -->
+  <div class="auth-form-panel">
+    <div class="auth-form-box" style="max-width:480px;">
+
+      <!-- Stepper -->
+      <div class="stepper" id="stepper">
+        <div class="step active" id="step-dot-1"><div class="step-circle">1</div><div class="step-lbl">Daten</div></div>
+        <div class="step"        id="step-dot-2"><div class="step-circle">2</div><div class="step-lbl">E-Mail</div></div>
+        <div class="step"        id="step-dot-3"><div class="step-circle">3</div><div class="step-lbl">Telefon</div></div>
+        <div class="step"        id="step-dot-4"><div class="step-circle">4</div><div class="step-lbl">Ausweis</div></div>
+        <div class="step"        id="step-dot-5"><div class="step-circle">✓</div><div class="step-lbl">Fertig</div></div>
+      </div>
+
+      <div class="alert alert-danger" id="mainAlert"></div>
+
+      <!-- ══ ÉTAPE 1 : Informations personnelles ══ -->
+      <div id="step1">
+        <div class="auth-form-header">
+          <h1 class="auth-form-title">Konto eröffnen</h1>
+          <p class="auth-form-sub">Ihre persönlichen Angaben — schnell, sicher und kostenlos.</p>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Vorname</label>
+            <input type="text" id="firstName" class="form-input" placeholder="Max" autocomplete="given-name" autofocus/>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Nachname</label>
+            <input type="text" id="lastName" class="form-input" placeholder="Mustermann" autocomplete="family-name"/>
+          </div>
+        </div>
+        <div style="margin-bottom:18px;"></div>
+        <div class="form-group">
+          <label class="form-label">E-Mail-Adresse</label>
+          <input type="email" id="email" class="form-input" placeholder="max@mustermann.de" autocomplete="email"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Passwort</label>
+          <div class="input-wrap">
+            <input type="password" id="password" class="form-input" placeholder="Mindestens 8 Zeichen" oninput="checkPwdStrength(this.value)"/>
+            <button type="button" class="input-icon" onclick="togglePwd('password',this)">👁</button>
+          </div>
+          <div class="pwd-strength" id="pwdStrength" style="display:none;">
+            <div class="pwd-strength-bar"><div class="pwd-strength-fill" id="pwdBar"></div></div>
+            <div class="pwd-strength-label" id="pwdLbl"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Passwort bestätigen</label>
+          <div class="input-wrap">
+            <input type="password" id="confirmPwd" class="form-input" placeholder="Passwort wiederholen"/>
+            <button type="button" class="input-icon" onclick="togglePwd('confirmPwd',this)">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-wrap">
+            <input type="checkbox" id="acceptTerms"/>
+            <span class="checkbox-custom"></span>
+            <span class="checkbox-label">Ich akzeptiere die <a href="#">AGB</a> und die <a href="#">Datenschutzerklärung</a>.</span>
+          </label>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" id="btn1" onclick="submitStep1()">Weiter →</button>
+        <div class="auth-nav-link">Bereits ein Konto? <a href="login.html">Anmelden</a></div>
+      </div>
+
+      <!-- ══ ÉTAPE 2 : OTP Email ══ -->
+      <div id="step2" style="display:none;">
+        <div class="auth-form-header">
+          <h1 class="auth-form-title">📧 E-Mail bestätigen</h1>
+          <p class="auth-form-sub" id="emailOtpSub">Wir haben einen 6-stelligen Code an Ihre E-Mail-Adresse gesendet.</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">6-stelliger Bestätigungscode</label>
+          <input type="text" id="emailOtpCode" class="otp-input" placeholder="000000" maxlength="6" inputmode="numeric" oninput="if(this.value.length===6)verifyEmailOTP()"/>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" id="btn2" onclick="verifyEmailOTP()">Code bestätigen</button>
+        <div style="text-align:center;margin-top:14px;">
+          <button class="btn btn-outline btn-sm" id="resendEmailBtn" onclick="resendEmailOTP()">📧 Code erneut senden</button>
+          <div id="resendEmailCooldown" style="font-size:.78rem;color:var(--text2);margin-top:6px;display:none;"></div>
+        </div>
+      </div>
+
+      <!-- ══ ÉTAPE 3 : OTP SMS ══ -->
+      <div id="step3" style="display:none;">
+        <div class="auth-form-header">
+          <h1 class="auth-form-title">📱 Telefon bestätigen</h1>
+          <p class="auth-form-sub">Geben Sie Ihre Mobilnummer ein. Wir senden Ihnen einen SMS-Code.</p>
+        </div>
+        <div class="form-group" id="phoneInputWrap">
+          <label class="form-label">Mobilnummer</label>
+          <input type="tel" id="phoneNumber" class="form-input" placeholder="+49 170 1234567" autocomplete="tel"/>
+          <div style="font-size:.74rem;color:var(--text2);margin-top:5px;">Bitte im Format +49 (Deutschland) oder +41 (Schweiz) eingeben.</div>
+        </div>
+        <button class="btn btn-primary btn-full" id="sendSmsBtn" onclick="sendPhoneOTP()">SMS-Code senden</button>
+        <div id="smsCodeWrap" style="display:none;margin-top:18px;">
+          <div class="form-group">
+            <label class="form-label">6-stelliger SMS-Code</label>
+            <input type="text" id="smsOtpCode" class="otp-input" placeholder="000000" maxlength="6" inputmode="numeric" oninput="if(this.value.length===6)verifySmsOTP()"/>
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" id="btn3" onclick="verifySmsOTP()">Code bestätigen</button>
+          <div style="text-align:center;margin-top:10px;">
+            <button class="btn btn-outline btn-sm" onclick="resetSmsStep()">Nummer ändern</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ÉTAPE 4 : KYC Documents ══ -->
+      <div id="step4" style="display:none;">
+        <div class="auth-form-header">
+          <h1 class="auth-form-title">🛂 Identitätsprüfung</h1>
+          <p class="auth-form-sub">Laden Sie Ihr Ausweisdokument und ein Selfie hoch. Ihre Daten werden sicher verarbeitet.</p>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dokumenttyp</label>
+          <select id="docType" class="form-input form-select">
+            <option value="personalausweis">🪪 Personalausweis</option>
+            <option value="reisepass">📕 Reisepass</option>
+            <option value="fuehrerschein">🚗 Führerschein</option>
+          </select>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Geburtsdatum</label>
+            <input type="date" id="dob" class="form-input"/>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Staatsangehörigkeit</label>
+            <input type="text" id="nationality" class="form-input" placeholder="Deutsch"/>
+          </div>
+        </div>
+        <div style="margin-bottom:18px;"></div>
+        <div class="form-group">
+          <label class="form-label">Dokumentnummer</label>
+          <input type="text" id="docNumber" class="form-input" placeholder="z. B. L01X00T47"/>
+        </div>
+
+        <div class="doc-grid">
+          <!-- Recto -->
+          <div>
+            <label class="form-label">Vorderseite *</label>
+            <div class="upload-zone" id="frontZone" onclick="triggerUpload('frontFile')" ondragover="onDragOver(event,'frontZone')" ondragleave="onDragLeave('frontZone')" ondrop="onDrop(event,'frontFile','frontZone')">
+              <div class="upload-icon">📄</div>
+              <div class="upload-lbl">Vorderseite</div>
+              <div class="upload-hint">JPG, PNG, PDF · max. 5 MB</div>
+              <img id="frontPreview" class="upload-preview"/>
+            </div>
+            <input type="file" id="frontFile" accept="image/*,application/pdf" style="display:none;" onchange="previewFile(this,'frontPreview','frontZone','frontFileName')"/>
+            <div id="frontFileName" style="font-size:.72rem;color:var(--mint);margin-top:4px;"></div>
+          </div>
+          <!-- Verso -->
+          <div>
+            <label class="form-label">Rückseite <span style="color:var(--text3);font-weight:400;">(optional)</span></label>
+            <div class="upload-zone" id="backZone" onclick="triggerUpload('backFile')" ondragover="onDragOver(event,'backZone')" ondragleave="onDragLeave('backZone')" ondrop="onDrop(event,'backFile','backZone')">
+              <div class="upload-icon">📄</div>
+              <div class="upload-lbl">Rückseite</div>
+              <div class="upload-hint">JPG, PNG, PDF · max. 5 MB</div>
+              <img id="backPreview" class="upload-preview"/>
+            </div>
+            <input type="file" id="backFile" accept="image/*,application/pdf" style="display:none;" onchange="previewFile(this,'backPreview','backZone','backFileName')"/>
+            <div id="backFileName" style="font-size:.72rem;color:var(--mint);margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <!-- Selfie -->
+        <div class="form-group">
+          <label class="form-label">Selfie mit Dokument *</label>
+          <div class="upload-zone" id="selfieZone" onclick="triggerUpload('selfieFile')" ondragover="onDragOver(event,'selfieZone')" ondragleave="onDragLeave('selfieZone')" ondrop="onDrop(event,'selfieFile','selfieZone')">
+            <div class="upload-icon">🤳</div>
+            <div class="upload-lbl">Selfie halten Sie Ihr Dokument sichtbar neben Ihr Gesicht</div>
+            <div class="upload-hint">JPG, PNG · max. 5 MB</div>
+            <img id="selfiePreview" class="upload-preview"/>
+          </div>
+          <input type="file" id="selfieFile" accept="image/*" style="display:none;" onchange="previewFile(this,'selfiePreview','selfieZone','selfieFileName')"/>
+          <div id="selfieFileName" style="font-size:.72rem;color:var(--mint);margin-top:4px;"></div>
+        </div>
+
+        <div style="padding:12px;background:rgba(79,156,255,.06);border:1px solid rgba(79,156,255,.15);border-radius:var(--r-md);margin-bottom:18px;font-size:.8rem;color:var(--text2);line-height:1.6;">
+          🔒 Ihre Dokumente werden verschlüsselt übertragen und nur zur Identitätsprüfung verwendet. Sie werden nicht an Dritte weitergegeben.
+        </div>
+
+        <button class="btn btn-primary btn-full btn-lg" id="btn4" onclick="submitKYC()">Dokumente einreichen →</button>
+      </div>
+
+      <!-- ══ ÉTAPE 5 : Succès / En attente ══ -->
+      <div id="step5" style="display:none;" class="success-wrap">
+        <div style="font-size:3rem;margin-bottom:16px;">⏳</div>
+        <h2 style="font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:var(--mint);margin-bottom:12px;">Prüfung läuft!</h2>
+        <p style="font-size:.875rem;color:var(--text2);line-height:1.7;margin-bottom:24px;">
+          Ihre Dokumente wurden erfolgreich eingereicht. Unser Team prüft sie in Kürze.<br/><br/>
+          Sie erhalten eine E-Mail mit dem Ergebnis. Die Prüfung dauert in der Regel <strong style="color:var(--text);">weniger als 24 Stunden</strong>.
+        </p>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:16px;margin-bottom:20px;text-align:left;">
+          <div style="font-size:.78rem;font-weight:700;color:var(--text);margin-bottom:10px;">🔔 Was passiert als nächstes?</div>
+          <div style="font-size:.82rem;color:var(--text2);line-height:1.8;">
+            1. Unser Team prüft Ihre Dokumente<br/>
+            2. Sie erhalten eine Bestätigungs-E-Mail mit Ihrer IBAN<br/>
+            3. Ihr Konto ist sofort einsatzbereit
+          </div>
+        </div>
+        <a href="kyc-status.html" class="btn btn-outline btn-full">Status prüfen</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  Auth.requireGuest();
+  let userId = null;
+  let currentStep = 1;
+
+  /* ── Utilitaires ── */
+  function showStep(n) {
+    for (let i=1;i<=5;i++) {
+      const el = document.getElementById('step'+i);
+      if(el) el.style.display = i===n ? 'block' : 'none';
+      const dot = document.getElementById('step-dot-'+i);
+      if(dot) {
+        dot.classList.remove('active','done');
+        if(i < n) dot.classList.add('done');
+        if(i === n) dot.classList.add('active');
+        if(i===5 && n===5) dot.classList.add('done');
+      }
+    }
+    currentStep = n;
+    document.getElementById('mainAlert').classList.remove('show');
+  }
+
+  function togglePwd(id,btn) {
+    const i=document.getElementById(id); const h=i.type==='password';
+    i.type=h?'text':'password'; btn.textContent=h?'🙈':'👁';
+  }
+
+  function checkPwdStrength(v) {
+    const w=document.getElementById('pwdStrength'), b=document.getElementById('pwdBar'), l=document.getElementById('pwdLbl');
+    w.style.display=v?'block':'none';
+    const s=Validate.passwordStrength(v);
+    const cfg=[{w:'20%',c:'strength-weak',t:'⚠️ Zu schwach'},{w:'40%',c:'strength-weak',t:'⚠️ Schwach'},{w:'70%',c:'strength-medium',t:'⚡ Mittel'},{w:'100%',c:'strength-strong',t:'✅ Stark'}];
+    const d=cfg[Math.min(s,3)]; b.style.width=d.w; b.className='pwd-strength-fill '+d.c; l.textContent=d.t;
+  }
+
+  /* ── ÉTAPE 1 ── */
+  async function submitStep1() {
+    const fn=document.getElementById('firstName').value.trim();
+    const ln=document.getElementById('lastName').value.trim();
+    const em=document.getElementById('email').value.trim().toLowerCase();
+    const pw=document.getElementById('password').value;
+    const cp=document.getElementById('confirmPwd').value;
+    const ok=document.getElementById('acceptTerms').checked;
+    const btn=document.getElementById('btn1');
+    document.getElementById('mainAlert').classList.remove('show');
+
+    if(!fn||fn.length<2) return UI.showAlert('mainAlert','Bitte geben Sie Ihren Vornamen ein.');
+    if(!ln||ln.length<2) return UI.showAlert('mainAlert','Bitte geben Sie Ihren Nachnamen ein.');
+    if(!Validate.email(em)) return UI.showAlert('mainAlert','Bitte geben Sie eine gültige E-Mail-Adresse ein.');
+    if(!Validate.password(pw)) return UI.showAlert('mainAlert','Passwort: mind. 8 Zeichen, 1 Großbuchstabe, 1 Zahl.');
+    if(pw!==cp) return UI.showAlert('mainAlert','Die Passwörter stimmen nicht überein.');
+    if(!ok) return UI.showAlert('mainAlert','Bitte akzeptieren Sie die AGB.');
+
+    UI.setLoading(btn,true);
+    const res = await Api.post('/auth/register',{firstName:fn,lastName:ln,email:em,password:pw,confirmPassword:cp});
+    UI.setLoading(btn,false,'Weiter →');
+
+    if(res?.ok && res.data.success) {
+      userId = res.data.userId;
+      document.getElementById('emailOtpSub').textContent=`Wir haben einen 6-stelligen Code an ${em} gesendet.`;
+      /* Envoyer l'OTP email */
+      await Api.post('/otp/send-email',{userId});
+      showStep(2);
+      startResendCooldown('resendEmailBtn','resendEmailCooldown',60);
+    } else {
+      UI.showAlert('mainAlert', res?.data?.message||'Registrierung fehlgeschlagen.');
+    }
+  }
+
+  /* ── ÉTAPE 2 : Vérifier OTP Email ── */
+  async function verifyEmailOTP() {
+    const code=document.getElementById('emailOtpCode').value.trim();
+    const btn=document.getElementById('btn2');
+    if(!code||code.length!==6) return UI.showAlert('mainAlert','Bitte geben Sie den 6-stelligen Code ein.');
+    UI.setLoading(btn,true);
+    const res = await Api.post('/otp/verify-email',{userId,code});
+    UI.setLoading(btn,false,'Code bestätigen');
+    if(res?.ok && res.data.success) { showStep(3); }
+    else { UI.showAlert('mainAlert', res?.data?.message||'Falscher Code.'); document.getElementById('emailOtpCode').value=''; }
+  }
+
+  async function resendEmailOTP() {
+    await Api.post('/otp/send-email',{userId});
+    Toast.success('Code erneut gesendet!');
+    startResendCooldown('resendEmailBtn','resendEmailCooldown',60);
+  }
+
+  /* ── ÉTAPE 3 : OTP SMS ── */
+  async function sendPhoneOTP() {
+    const phone=document.getElementById('phoneNumber').value.trim();
+    const btn=document.getElementById('sendSmsBtn');
+    if(!phone) return UI.showAlert('mainAlert','Bitte geben Sie Ihre Mobilnummer ein.');
+    UI.setLoading(btn,true);
+    const res = await Api.post('/otp/send-phone',{userId,phone});
+    UI.setLoading(btn,false,'SMS-Code senden');
+    if(res?.ok && res.data.success) {
+      document.getElementById('phoneInputWrap').style.display='none';
+      document.getElementById('sendSmsBtn').style.display='none';
+      document.getElementById('smsCodeWrap').style.display='block';
+      Toast.success('SMS gesendet!', res.data.message);
+    } else {
+      UI.showAlert('mainAlert', res?.data?.message||'SMS konnte nicht gesendet werden.');
+    }
+  }
+
+  async function verifySmsOTP() {
+    const code=document.getElementById('smsOtpCode').value.trim();
+    const btn=document.getElementById('btn3');
+    if(!code||code.length!==6) return UI.showAlert('mainAlert','Bitte geben Sie den 6-stelligen SMS-Code ein.');
+    UI.setLoading(btn,true);
+    const res = await Api.post('/otp/verify-phone',{userId,code});
+    UI.setLoading(btn,false,'Code bestätigen');
+    if(res?.ok && res.data.success) { showStep(4); }
+    else { UI.showAlert('mainAlert', res?.data?.message||'Falscher Code.'); document.getElementById('smsOtpCode').value=''; }
+  }
+
+  function resetSmsStep() {
+    document.getElementById('phoneInputWrap').style.display='block';
+    document.getElementById('sendSmsBtn').style.display='block';
+    document.getElementById('smsCodeWrap').style.display='none';
+    document.getElementById('smsOtpCode').value='';
+  }
+
+  /* ── ÉTAPE 4 : KYC Upload ── */
+  function triggerUpload(id) { document.getElementById(id).click(); }
+
+  function previewFile(input, previewId, zoneId, nameId) {
+    const file=input.files[0];
+    if(!file) return;
+    const zone=document.getElementById(zoneId);
+    const preview=document.getElementById(previewId);
+    const nameEl=document.getElementById(nameId);
+    zone.classList.add('has-file');
+    nameEl.textContent='✅ '+file.name;
+    if(file.type.startsWith('image/')) {
+      const reader=new FileReader();
+      reader.onload=e=>{ preview.src=e.target.result; preview.style.display='block'; };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function onDragOver(e,zoneId) { e.preventDefault(); document.getElementById(zoneId).classList.add('dragover'); }
+  function onDragLeave(zoneId)   { document.getElementById(zoneId).classList.remove('dragover'); }
+  function onDrop(e,fileId,zoneId) {
+    e.preventDefault(); onDragLeave(zoneId);
+    const input=document.getElementById(fileId); const dt=e.dataTransfer;
+    if(dt.files.length){ Object.defineProperty(input,'files',{value:dt.files,configurable:true}); input.dispatchEvent(new Event('change')); }
+  }
+
+  async function submitKYC() {
+    const btn=document.getElementById('btn4');
+    const front=document.getElementById('frontFile').files[0];
+    const selfie=document.getElementById('selfieFile').files[0];
+    document.getElementById('mainAlert').classList.remove('show');
+
+    if(!front) return UI.showAlert('mainAlert','Bitte laden Sie die Vorderseite Ihres Dokuments hoch.');
+    if(!selfie) return UI.showAlert('mainAlert','Bitte laden Sie ein Selfie mit Ihrem Dokument hoch.');
+
+    const docType=document.getElementById('docType').value;
+    const dob=document.getElementById('dob').value;
+    const nat=document.getElementById('nationality').value.trim();
+    const docNr=document.getElementById('docNumber').value.trim();
+
+    const formData=new FormData();
+    formData.append('documentType', docType);
+    formData.append('dateOfBirth', dob);
+    formData.append('nationality', nat);
+    formData.append('documentNumber', docNr);
+    formData.append('frontImage', front);
+    const back=document.getElementById('backFile').files[0];
+    if(back) formData.append('backImage', back);
+    formData.append('selfieImage', selfie);
+
+    UI.setLoading(btn,true);
+    try {
+      const resp=await fetch(`${CONFIG.API_BASE}/kyc/upload`,{
+        method:'POST',
+        headers:{ 'Authorization':'Bearer '+Auth.getToken() },
+        body: formData,
+      });
+      const data=await resp.json();
+      UI.setLoading(btn,false,'Dokumente einreichen →');
+      if(data.success) { showStep(5); }
+      else { UI.showAlert('mainAlert', data.message||'Fehler beim Hochladen.'); }
+    } catch(e) {
+      UI.setLoading(btn,false,'Dokumente einreichen →');
+      UI.showAlert('mainAlert','Netzwerkfehler. Bitte erneut versuchen.');
+    }
+  }
+
+  /* ── Cooldown pour le renvoi ── */
+  function startResendCooldown(btnId, cooldownId, seconds) {
+    const btn=document.getElementById(btnId);
+    const cd=document.getElementById(cooldownId);
+    btn.disabled=true; cd.style.display='block';
+    let s=seconds;
+    const t=setInterval(()=>{
+      cd.textContent=`Erneut senden in ${s}s`;
+      s--;
+      if(s<0){ clearInterval(t); btn.disabled=false; cd.style.display='none'; }
+    },1000);
+  }
+
+  document.getElementById('confirmPwd').addEventListener('keydown',e=>{ if(e.key==='Enter')submitStep1(); });
+</script>
+</body>
+</html>

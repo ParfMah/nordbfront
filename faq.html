@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FAQ — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/nav.css"/>
+  <style>
+    body { padding-top: var(--nav-h); }
+    .page-hero { padding:70px 48px 60px; background:var(--surf); border-bottom:1px solid var(--border); text-align:center; }
+    .section-badge { display:inline-block; padding:5px 14px; background:rgba(255,184,0,.1); border:1px solid rgba(255,184,0,.2); border-radius:var(--r-full); font-size:.74rem; font-weight:700; color:var(--gold); letter-spacing:.06em; text-transform:uppercase; margin-bottom:14px; }
+    .page-hero-title { font-family:'Sora',sans-serif; font-size:2.6rem; font-weight:800; margin-bottom:14px; }
+    .page-hero-sub   { font-size:1rem; color:var(--text2); max-width:500px; margin:0 auto; line-height:1.7; }
+    /* Search */
+    .faq-search { max-width:500px; margin:0 auto 48px; }
+    .faq-search input { width:100%; padding:14px 20px 14px 48px; background:var(--card); border:1px solid var(--border); border-radius:var(--r-xl); font-size:.9rem; font-family:'Plus Jakarta Sans',sans-serif; color:var(--text); outline:none; transition:var(--transition); }
+    .faq-search input::placeholder { color:var(--text3); }
+    .faq-search input:focus { border-color:rgba(0,214,143,.4); box-shadow:0 0 0 3px rgba(0,214,143,.08); }
+    .faq-search-wrap { position:relative; }
+    .faq-search-ico  { position:absolute; left:16px; top:50%; transform:translateY(-50%); font-size:1.1rem; pointer-events:none; }
+    /* Catégories + accordéons */
+    .faq-main { max-width:780px; margin:0 auto; padding:60px 48px; }
+    .faq-cat-title { font-family:'Sora',sans-serif; font-size:1.1rem; font-weight:700; margin:36px 0 16px; display:flex; align-items:center; gap:10px; color:var(--text); }
+    .faq-cat-title span { width:32px; height:32px; border-radius:var(--r-sm); display:flex; align-items:center; justify-content:center; font-size:.9rem; }
+    .faq-item  { border-bottom:1px solid var(--border); }
+    .faq-q     { width:100%; background:none; border:none; padding:18px 0; text-align:left; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:.9rem; font-weight:600; color:var(--text); transition:var(--transition); gap:16px; }
+    .faq-q:hover { color:var(--mint); }
+    .faq-arrow { font-size:.75rem; color:var(--text2); transition:var(--transition); flex-shrink:0; }
+    .faq-item.open .faq-arrow { transform:rotate(180deg); color:var(--mint); }
+    .faq-item.open .faq-q     { color:var(--mint); }
+    .faq-a     { font-size:.875rem; color:var(--text2); max-height:0; overflow:hidden; transition:max-height .35s ease, padding .35s ease; line-height:1.8; }
+    .faq-item.open .faq-a { max-height:300px; padding-bottom:20px; }
+    /* CTA contact */
+    .faq-cta { background:var(--surf); border-top:1px solid var(--border); padding:60px 48px; text-align:center; }
+    .faq-cta-inner { max-width:480px; margin:0 auto; }
+    footer { background:var(--surf); border-top:1px solid var(--border); padding:28px 48px; }
+    .footer-bottom { max-width:1100px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .footer-copy { font-size:.76rem; color:var(--text3); }
+    @media(max-width:640px) { .faq-main,.faq-cta,.page-hero{padding-left:20px;padding-right:20px;} .page-hero-title{font-size:2rem;} }
+  </style>
+</head>
+<body data-nav-solid="true">
+<script src="js/config.js"></script>
+<script src="js/nav.js"></script>
+
+<div class="page-hero">
+  <div class="section-badge">FAQ</div>
+  <h1 class="page-hero-title">Häufig gestellte Fragen</h1>
+  <p class="page-hero-sub">Alles, was Sie über NordBank wissen müssen. Nicht gefunden? Kontaktieren Sie uns direkt.</p>
+</div>
+
+<section class="faq-main">
+  <!-- Recherche -->
+  <div class="faq-search">
+    <div class="faq-search-wrap">
+      <span class="faq-search-ico">🔍</span>
+      <input type="text" id="faqSearch" placeholder="Frage suchen…" oninput="filterFAQ(this.value)"/>
+    </div>
+  </div>
+
+  <div id="faqContent">
+    <!-- Catégorie : Konto -->
+    <div class="faq-cat-title"><span class="icon-bg-mint">🏦</span>Konto & Registrierung</div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Ist NordBank wirklich kostenlos? <span class="faq-arrow">▼</span></button><div class="faq-a">Ja, das Basis-Konto ist völlig kostenlos — dauerhaft, ohne versteckte Gebühren. Sie erhalten eine deutsche IBAN, können Überweisungen tätigen und Kontoauszüge herunterladen.</div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Wie lange dauert die Kontoeröffnung? <span class="faq-arrow">▼</span></button><div class="faq-a">Die Registrierung dauert etwa 5–10 Minuten: Daten eingeben, E-Mail-OTP bestätigen, SMS-OTP bestätigen und Ihr Ausweisdokument hochladen. Unser Team prüft Ihre Dokumente in der Regel innerhalb von 24 Stunden.</div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Welche Dokumente brauche ich zur Kontoeröffnung? <span class="faq-arrow">▼</span></button><div class="faq-a">Sie benötigen einen gültigen Personalausweis, Reisepass oder Führerschein (Vorderseite + Rückseite) sowie ein aktuelles Selfie, auf dem Sie das Dokument sichtbar halten. Alle Uploads erfolgen sicher verschlüsselt.</div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Kann ich mein Konto jederzeit kündigen? <span class="faq-arrow">▼</span></button><div class="faq-a">Ja, ohne Kündigungsfrist. Schreiben Sie uns einfach eine Nachricht über die Kontakt-Seite. Bitte stellen Sie sicher, dass Ihr Guthaben vor der Kündigung auf Null ist.</div></div>
+
+    <!-- Catégorie : Sicherheit -->
+    <div class="faq-cat-title"><span class="icon-bg-blue">🔒</span>Sicherheit</div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Wie sicher ist mein Konto? <span class="faq-arrow">▼</span></button><div class="faq-a">Ihr Konto ist mit AES-256-Verschlüsselung, JWT-Authentifizierung, optionaler Zwei-Faktor-Authentifizierung (TOTP) und automatischer Kontosperrung nach 5 Fehlversuchen geschützt. Wir erkennen außerdem neue IP-Adressen und senden Ihnen sofort eine Sicherheits-E-Mail.</div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Was ist die Zwei-Faktor-Authentifizierung (2FA)? <span class="faq-arrow">▼</span></button><div class="faq-a">2FA fügt eine zusätzliche Sicherheitsebene hinzu. Nach der Aktivierung benötigen Sie beim Login neben Ihrem Passwort auch einen 6-stelligen Code aus Ihrer Authenticator-App (z. B. Google Authenticator oder Authy). Selbst bei gestohlenem Passwort bleibt Ihr Konto geschützt.</div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Was passiert wenn ich mein Passwort vergesse? <span class="faq-arrow">▼</span></button><div class="faq-a">Klicken Sie auf „Passwort vergessen" auf der Anmeldeseite. Sie erhalten einen Reset-Link per E-Mail, der für 1 Stunde gültig ist. Danach können Sie ein neues Passwort festlegen.</div></div>
+
+    <!-- Catégorie : Überweisungen -->
+    <div class="faq-cat-title"><span class="icon-bg-mint">💸</span>Überweisungen & Zahlungen</div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Wie schnell sind Überweisungen? <span class="faq-arrow">▼</span></button><div class="faq-a">Überweisungen zwischen NordBank-Konten sind sofort (in Echtzeit) verfügbar — 24 Stunden am Tag, 7 Tage die Woche. Externe Überweisungen folgen den üblichen SEPA-Zeiten.</div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Was ist ein Dauerauftrag und wie richte ich ihn ein? <span class="faq-arrow">▼</span></button><div class="faq-a">Ein Dauerauftrag ist eine automatisch wiederkehrende Überweisung, z. B. für Miete oder Abonnements. Gehen Sie in Ihrem Dashboard auf „Daueraufträge" und wählen Sie Empfänger, Betrag und Häufigkeit (täglich, wöchentlich, monatlich).</div></div>
+
+    <!-- Catégorie : Kredit -->
+    <div class="faq-cat-title"><span class="icon-bg-gold">🏦</span>Kredite</div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Wie beantrage ich einen Kredit? <span class="faq-arrow">▼</span></button><div class="faq-a">Gehen Sie in Ihrem Dashboard auf „Kredite" und füllen Sie das Antragsformular aus. Sie erhalten eine vollständige Zusammenfassung mit Tilgungsplan per E-Mail. Unser Team entscheidet in der Regel innerhalb von 24 Stunden.</div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Welchen Zinssatz bietet NordBank? <span class="faq-arrow">▼</span></button><div class="faq-a">Der effektive Jahreszins beträgt 5,90 %. Kreditbeträge von 100 € bis 50.000 €, Laufzeiten von 3 bis 84 Monaten. Repräsentatives Beispiel gem. §6a PAngV.</div></div>
+
+    <!-- Catégorie : Einzahlungen -->
+    <div class="faq-cat-title"><span class="icon-bg-blue">💳</span>Einzahlungen</div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Wie zahle ich Geld auf mein Konto ein? <span class="faq-arrow">▼</span></button><div class="faq-a">Sie können Ihr Konto per Kreditkarte (Visa, Mastercard, Amex) oder SEPA-Lastschrift über Stripe aufladen. Mindesteinzahlung: 1 €, Maximum: 10.000 € pro Transaktion. Das Guthaben wird sofort gutgeschrieben.</div></div>
+    <div class="faq-item"><button class="faq-q" onclick="toggle(this)">Sind Einzahlungen sicher? <span class="faq-arrow">▼</span></button><div class="faq-a">Ja. Alle Zahlungen werden über Stripe abgewickelt, das nach PCI DSS Level 1 zertifiziert ist — dem höchsten Sicherheitsstandard für Kartenverarbeitung. Ihre Kartendaten werden niemals bei NordBank gespeichert.</div></div>
+  </div>
+</section>
+
+<section class="faq-cta">
+  <div class="faq-cta-inner">
+    <div style="font-size:2.5rem;margin-bottom:14px;">💬</div>
+    <h2 style="font-family:'Sora',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:10px;">Frage nicht beantwortet?</h2>
+    <p style="font-size:.9rem;color:var(--text2);line-height:1.7;margin-bottom:24px;">Unser Support-Team hilft Ihnen gerne weiter — schnell und freundlich.</p>
+    <a href="contact.html" class="btn btn-primary btn-lg">Kontakt aufnehmen →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 NordBank GmbH · <a href="about.html" style="color:var(--text3);">Über uns</a> · <a href="contact.html" style="color:var(--text3);">Kontakt</a></p>
+    <span class="badge badge-success">🟢 Alle Systeme stabil</span>
+  </div>
+</footer>
+
+<script>
+  function toggle(btn) { btn.closest('.faq-item').classList.toggle('open'); }
+
+  function filterFAQ(query) {
+    const q = query.toLowerCase().trim();
+    document.querySelectorAll('.faq-item').forEach(item => {
+      const text = item.textContent.toLowerCase();
+      item.style.display = !q || text.includes(q) ? 'block' : 'none';
+    });
+    document.querySelectorAll('.faq-cat-title').forEach(cat => {
+      const next = cat.nextElementSibling;
+      let hasVisible = false;
+      let el = next;
+      while (el && el.classList.contains('faq-item')) {
+        if (el.style.display !== 'none') hasVisible = true;
+        el = el.nextElementSibling;
+      }
+      cat.style.display = hasVisible ? 'flex' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

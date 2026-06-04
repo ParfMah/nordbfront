@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daueraufträge — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <div class="main-content">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title">Daueraufträge</span>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:.84rem;color:var(--text2);">Guthaben: <span id="topbarBalanceVal" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--mint);">…</span></span>
+        <div class="user-avatar" id="topbarAvatar" onclick="window.location.href='profile.html'" style="cursor:pointer;">?</div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Daueraufträge</h1>
+          <p class="page-subtitle">Verwalten Sie Ihre automatischen Zahlungen.</p>
+        </div>
+        <a href="transfer.html" class="btn btn-primary btn-sm">+ Neuer Dauerauftrag</a>
+      </div>
+
+      <div id="scheduledContainer">
+        <div class="loading-block"><div class="spinner"></div>Laden…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal confirmation suppression -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box" style="max-width:400px;text-align:center;">
+    <div style="font-size:2.5rem;margin-bottom:16px;">🗑️</div>
+    <div class="modal-title" style="text-align:center;justify-content:center;">Dauerauftrag löschen?</div>
+    <p style="font-size:0.875rem;color:var(--text2);margin-bottom:24px;line-height:1.6;">
+      Dieser Dauerauftrag wird dauerhaft gelöscht. Bereits ausgeführte Überweisungen bleiben davon unberührt.
+    </p>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline btn-full" onclick="UI.closeModal('deleteModal')">Abbrechen</button>
+      <button class="btn btn-danger btn-full" id="confirmDeleteBtn" onclick="confirmDelete()">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  let deleteTargetId = null;
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    renderSidebar('scheduled');
+    await loadUserData();
+    loadScheduled();
+  });
+
+  /* ── Chargement des virements programmés ── */
+  async function loadScheduled() {
+    const container = document.getElementById('scheduledContainer');
+    const res = await Api.get('/transactions/scheduled');
+
+    if (!res?.ok) { UI.emptyState(container, 'Fehler beim Laden.', '⚠️'); return; }
+
+    const items = res.data.scheduledTransfers || [];
+    if (!items.length) {
+      UI.emptyState(container, 'Noch keine Daueraufträge eingerichtet.', '🔄');
+      container.innerHTML += `<div style="text-align:center;margin-top:14px;"><a href="transfer.html" class="btn btn-primary btn-sm">Ersten Dauerauftrag einrichten →</a></div>`;
+      return;
+    }
+
+    const freqLabels = { daily:'Täglich', weekly:'Wöchentlich', monthly:'Monatlich' };
+
+    container.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">
+        ${items.map(item => `
+          <div class="card" style="padding:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+              <div>
+                <div style="font-family:'Sora',sans-serif;font-size:1.2rem;font-weight:800;color:var(--mint);">
+                  ${Format.currency(item.amount)}
+                </div>
+                <div style="font-size:0.8rem;color:var(--text2);margin-top:2px;">${freqLabels[item.frequency] || item.frequency}</div>
+              </div>
+              <span class="badge ${item.isActive ? 'badge-success' : 'badge-neutral'}">${item.isActive ? '● Aktiv' : '○ Inaktiv'}</span>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+              <div style="font-size:0.82rem;display:flex;justify-content:space-between;">
+                <span style="color:var(--text2);">Empfänger</span>
+                <strong style="color:var(--text);">${item.recipientName}</strong>
+              </div>
+              <div style="font-size:0.82rem;display:flex;justify-content:space-between;">
+                <span style="color:var(--text2);">IBAN</span>
+                <span style="color:var(--text);letter-spacing:1px;font-size:0.75rem;">${Format.iban(item.toIBAN)}</span>
+              </div>
+              <div style="font-size:0.82rem;display:flex;justify-content:space-between;">
+                <span style="color:var(--text2);">Nächste Ausführung</span>
+                <strong style="color:var(--gold);">${Format.date(item.nextExecutionDate)}</strong>
+              </div>
+              ${item.endDate ? `
+              <div style="font-size:0.82rem;display:flex;justify-content:space-between;">
+                <span style="color:var(--text2);">Enddatum</span>
+                <span style="color:var(--text);">${Format.date(item.endDate)}</span>
+              </div>` : ''}
+              <div style="font-size:0.82rem;display:flex;justify-content:space-between;">
+                <span style="color:var(--text2);">Ausgeführt</span>
+                <span style="color:var(--text);">${item.executionCount}× mal</span>
+              </div>
+              ${item.description ? `
+              <div style="font-size:0.82rem;display:flex;justify-content:space-between;">
+                <span style="color:var(--text2);">Verwendungszweck</span>
+                <span style="color:var(--text);">${Format.truncate(item.description, 25)}</span>
+              </div>` : ''}
+            </div>
+
+            <button class="btn btn-danger btn-sm w-full" onclick="openDeleteModal('${item._id}')">
+              🗑️ Löschen
+            </button>
+          </div>
+        `).join('')}
+      </div>
+      <div style="margin-top:14px;font-size:0.8rem;color:var(--text3);text-align:center;">
+        ${items.length} Dauerauftrag${items.length !== 1 ? 'e' : ''} gefunden
+      </div>
+    `;
+  }
+
+  /* ── Ouvrir la modal de confirmation de suppression ── */
+  function openDeleteModal(id) {
+    deleteTargetId = id;
+    UI.openModal('deleteModal');
+  }
+
+  /* ── Confirmer la suppression ── */
+  async function confirmDelete() {
+    if (!deleteTargetId) return;
+    const btn = document.getElementById('confirmDeleteBtn');
+    UI.setLoading(btn, true);
+
+    const res = await Api.delete(`/transactions/scheduled/${deleteTargetId}`);
+    UI.setLoading(btn, false, 'Löschen');
+
+    UI.closeModal('deleteModal');
+    deleteTargetId = null;
+
+    if (res?.ok && res.data.success) {
+      Toast.success('Dauerauftrag gelöscht!');
+      loadScheduled();
+    } else {
+      Toast.error('Fehler beim Löschen.', res?.data?.message || '');
+    }
+  }
+</script>
+</body>
+</html>

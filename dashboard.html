@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — NordBank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+</head>
+<body>
+
+<!-- ══ STRUCTURE PRINCIPALE ══ -->
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- Contenu principal -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <span class="topbar-title">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div style="font-size:0.84rem;color:var(--text2);">
+          Guthaben: <span id="topbarBalanceVal" style="font-family:'Sora',sans-serif;font-weight:700;color:var(--mint);">…</span>
+        </div>
+        <div class="user-avatar" id="topbarAvatar" onclick="window.location.href='profile.html'" style="cursor:pointer;">?</div>
+      </div>
+    </header>
+
+    <!-- Zone de page -->
+    <div class="page-content">
+
+      <!-- En-tête de page -->
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="welcomeMsg">Willkommen zurück 👋</h1>
+          <p class="page-subtitle">Hier ist Ihre Kontoübersicht für heute.</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <a href="transfer.html" class="btn btn-primary btn-sm">💸 Überweisung</a>
+          <a href="deposit.html"  class="btn btn-gold btn-sm">💳 Einzahlung</a>
+        </div>
+      </div>
+
+      <!-- ── Carte de solde principale ── -->
+      <div class="balance-card">
+        <div class="balance-card-inner">
+          <div class="balance-header">
+            <div>
+              <div class="balance-account-label">NordBank Girokonto</div>
+              <div class="balance-account-name" id="userFullName">…</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:rgba(255,255,255,0.5);">
+              <div class="balance-status-dot"></div>
+              Konto aktiv
+            </div>
+          </div>
+          <div class="balance-amount-label">Verfügbares Guthaben</div>
+          <div class="balance-amount" id="balanceAmount">…</div>
+          <div class="balance-meta">
+            <div class="balance-meta-item">
+              <span class="balance-meta-label">IBAN</span>
+              <span class="balance-meta-value" id="userIBAN">…</span>
+            </div>
+            <div class="balance-meta-item">
+              <span class="balance-meta-label">Kontonummer</span>
+              <span class="balance-meta-value" id="accountNumber">…</span>
+            </div>
+            <div class="balance-meta-item">
+              <span class="balance-meta-label">Währung</span>
+              <span class="balance-meta-value">EUR</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Statistiques KPI ── -->
+      <div class="stats-grid">
+        <div class="stat-card mint-accent">
+          <div class="stat-icon-wrap icon-bg-mint">📥</div>
+          <div class="stat-label">Eingänge (30 Tage)</div>
+          <div class="stat-value" id="statIncoming">…</div>
+          <div class="stat-change stat-up" id="statInCount"></div>
+        </div>
+        <div class="stat-card pink-accent">
+          <div class="stat-icon-wrap icon-bg-pink">📤</div>
+          <div class="stat-label">Ausgänge (30 Tage)</div>
+          <div class="stat-value" id="statOutgoing">…</div>
+          <div class="stat-change stat-down" id="statOutCount"></div>
+        </div>
+        <div class="stat-card gold-accent">
+          <div class="stat-icon-wrap icon-bg-gold">🏦</div>
+          <div class="stat-label">Aktive Kredite</div>
+          <div class="stat-value" id="statLoans">0</div>
+          <div class="stat-change" id="statLoanAmount" style="color:var(--gold);"></div>
+        </div>
+        <div class="stat-card blue-accent">
+          <div class="stat-icon-wrap icon-bg-blue">🔄</div>
+          <div class="stat-label">Daueraufträge</div>
+          <div class="stat-value" id="statScheduled">0</div>
+          <div class="stat-change" style="color:var(--info);">Aktive Aufträge</div>
+        </div>
+      </div>
+
+      <!-- ── Actions rapides ── -->
+      <div class="quick-actions">
+        <a href="transfer.html"  class="quick-action-btn">
+          <div class="qa-icon icon-bg-mint">💸</div>
+          <span class="qa-label">Überweisen</span>
+        </a>
+        <a href="deposit.html"   class="quick-action-btn">
+          <div class="qa-icon icon-bg-blue">💳</div>
+          <span class="qa-label">Einzahlen</span>
+        </a>
+        <a href="loans.html"     class="quick-action-btn">
+          <div class="qa-icon icon-bg-gold">🏦</div>
+          <span class="qa-label">Kredit</span>
+        </a>
+        <a href="scheduled.html" class="quick-action-btn">
+          <div class="qa-icon icon-bg-pink">🔄</div>
+          <span class="qa-label">Dauerauftrag</span>
+        </a>
+        <a href="transactions.html?type=statement" class="quick-action-btn">
+          <div class="qa-icon" style="background:rgba(139,92,246,0.12)">📄</div>
+          <span class="qa-label">Auszug</span>
+        </a>
+        <a href="profile.html"   class="quick-action-btn">
+          <div class="qa-icon" style="background:rgba(255,255,255,0.05);">⚙️</div>
+          <span class="qa-label">Einstellungen</span>
+        </a>
+      </div>
+
+      <!-- ── Grille : Transactions récentes + Mini graphique ── -->
+      <div class="grid-side-panel">
+
+        <!-- Transactions récentes -->
+        <div class="card" style="padding:0;">
+          <div style="padding:20px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;">Letzte Transaktionen</h3>
+            <a href="transactions.html" style="font-size:0.8rem;color:var(--mint);">Alle anzeigen →</a>
+          </div>
+          <div style="padding:4px 22px 16px;" id="recentTxList">
+            <div class="loading-block"><div class="spinner"></div>Laden…</div>
+          </div>
+        </div>
+
+        <!-- Panneau rapide droit -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+
+          <!-- Carte info IBAN à copier -->
+          <div class="card" style="padding:20px;">
+            <div style="font-size:0.78rem;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;">Meine IBAN</div>
+            <div style="font-family:'Sora',sans-serif;font-size:0.9rem;font-weight:700;color:var(--text);letter-spacing:2px;margin-bottom:12px;" id="ibanDisplay">…</div>
+            <button class="btn btn-outline btn-sm w-full" onclick="copyIBAN()">📋 IBAN kopieren</button>
+          </div>
+
+          <!-- Crédit actif (si applicable) -->
+          <div class="card" style="padding:20px;" id="activeLoanCard" hidden>
+            <div style="font-size:0.78rem;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;">Aktiver Kredit</div>
+            <div style="font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:var(--gold);margin-bottom:6px;" id="activeLoanAmount">—</div>
+            <div style="font-size:0.8rem;color:var(--text2);">Monatliche Rate: <strong id="activeLoanPayment" style="color:var(--text);">—</strong></div>
+          </div>
+
+          <!-- Lien admin -->
+          <a href="admin.html" class="card admin-only" style="display:none;padding:18px;text-decoration:none;border-color:rgba(255,184,0,0.2);background:rgba(255,184,0,0.04);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:1.2rem;">⭐</span>
+              <div>
+                <div style="font-size:0.875rem;font-weight:700;color:var(--gold);">Admin-Panel</div>
+                <div style="font-size:0.75rem;color:var(--text2);">Benutzerverwaltung</div>
+              </div>
+            </div>
+          </a>
+
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-content -->
+</div><!-- /app-layout -->
+
+<!-- Scripts -->
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  /* ── Initialisation du dashboard ── */
+  document.addEventListener('DOMContentLoaded', async () => {
+    renderSidebar('dashboard');
+    await loadUserData();
+    await loadDashboardData();
+  });
+
+  /* ── Chargement des données du dashboard ── */
+  async function loadDashboardData() {
+    /* Nom de bienvenue */
+    if (currentUser) {
+      document.getElementById('welcomeMsg').textContent =
+        `Willkommen zurück, ${currentUser.firstName}! 👋`;
+      if (currentAccount) {
+        document.getElementById('accountNumber').textContent =
+          currentAccount.accountNumber || '—';
+        document.getElementById('ibanDisplay').textContent =
+          Format.iban(currentAccount.iban);
+      }
+    }
+
+    /* Charger les transactions récentes */
+    await loadRecentTransactions();
+    /* Charger les statistiques */
+    await loadStats();
+  }
+
+  /* ── Transactions récentes ── */
+  async function loadRecentTransactions() {
+    const container = document.getElementById('recentTxList');
+    const res = await Api.get('/transactions?limit=6&page=1');
+
+    if (!res?.ok || !res.data.transactions?.length) {
+      UI.emptyState(container, 'Noch keine Transaktionen vorhanden.', '💸');
+      return;
+    }
+
+    const accountId = currentAccount?._id;
+    container.innerHTML = res.data.transactions
+      .map(tx => renderTransactionRow(tx, accountId))
+      .join('');
+  }
+
+  /* ── Statistiques KPI ── */
+  async function loadStats() {
+    const res = await Api.get('/transactions/stats');
+    if (!res?.ok) return;
+
+    const { incoming, outgoing, inCount, outCount } = res.data;
+    document.getElementById('statIncoming').textContent = Format.currency(incoming || 0);
+    document.getElementById('statOutgoing').textContent = Format.currency(outgoing || 0);
+    document.getElementById('statInCount').textContent  = `↑ ${inCount || 0} Eingänge`;
+    document.getElementById('statOutCount').textContent = `↓ ${outCount || 0} Ausgänge`;
+
+    /* Crédits actifs */
+    const loansRes = await Api.get('/loans?status=disbursed&limit=1');
+    if (loansRes?.ok) {
+      const count = loansRes.data.total || 0;
+      document.getElementById('statLoans').textContent = count;
+      if (count > 0 && loansRes.data.loans?.[0]) {
+        const loan = loansRes.data.loans[0];
+        document.getElementById('statLoanAmount').textContent =
+          Format.currency(loan.amount);
+        document.getElementById('activeLoanCard').hidden = false;
+        document.getElementById('activeLoanAmount').textContent = Format.currency(loan.amount);
+        document.getElementById('activeLoanPayment').textContent = Format.currency(loan.monthlyPayment);
+      }
+    }
+
+    /* Daueraufträge */
+    const schedRes = await Api.get('/transactions/scheduled');
+    if (schedRes?.ok) {
+      document.getElementById('statScheduled').textContent =
+        schedRes.data.total || 0;
+    }
+  }
+
+  /* ── Copier l'IBAN ── */
+  function copyIBAN() {
+    const iban = currentAccount?.iban || '';
+    if (!iban) return;
+    navigator.clipboard.writeText(iban)
+      .then(() => Toast.success('IBAN kopiert!', iban))
+      .catch(() => Toast.error('Kopieren fehlgeschlagen'));
+  }
+</script>
+</body>
+</html>
